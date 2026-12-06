@@ -77,7 +77,10 @@
 .pinside{width:100%;height:100%;object-fit:cover;display:block}
 .hidden{display:none !important}
 .ptag{position:absolute;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#12222e;font-weight:700;font-size:11px;padding:3px 7px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:normal;max-width:78%;width:max-content;pointer-events:none;text-align:center;line-height:1.25}
-.ptagarrow{display:block;font-size:10px;margin-top:-1px}
+.ptagarrow{display:none}
+.plead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#pline{stroke:#12222e;stroke-width:1.6;fill:none;opacity:.85}
+#pdot{fill:#12222e;opacity:.9}
 .perr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#7a848e;padding:20px;text-align:center}
 </style>
 </head>
@@ -247,6 +250,7 @@ function sceneHTML(verdict){
     + '<div class="pframe" id="pframe">'
     + '<canvas id="bus3d"></canvas>'
     + '<div id="ptag" class="ptag hidden"><span class="ptagtxt"></span></div>'
+    + '<svg class="plead" id="plead"><line id="pline" x1="0" y1="0" x2="0" y2="0"></line><circle id="pdot" r="3.2" cx="0" cy="0"></circle></svg>'
     + '</div>'
     + '</div>'
     + '<p class="phint">اسحبي بصباعك تلفّيه، وافردي صوابعك تكبّريه.</p>'
@@ -380,8 +384,14 @@ function startScene(sun, r, verdict, anim){
         var v = anchor.clone().project(camera);
         var sx = (v.x*0.5+0.5)*W, sy = (-v.y*0.5+0.5)*Hh;
         var hw = tag.offsetWidth/2 + 4;
-        tag.style.left = Math.max(hw, Math.min(W-hw, sx)) + 'px';
-        tag.style.top = Math.max(4, sy - tag.offsetHeight - 2) + 'px';
+        var px = Math.max(hw, Math.min(W-hw, sx));
+        tag.style.left = px + 'px';
+        tag.style.top = Math.max(4, sy - tag.offsetHeight - 26) + 'px';
+        var ln = document.getElementById('pline'), dot = document.getElementById('pdot');
+        if(ln && dot){ var pt = parseFloat(tag.style.top)||0;
+          ln.setAttribute('x1', px); ln.setAttribute('y1', pt + tag.offsetHeight);
+          ln.setAttribute('x2', sx); ln.setAttribute('y2', sy);
+          dot.setAttribute('cx', sx); dot.setAttribute('cy', sy); }
       }
       SC.raf = requestAnimationFrame(frameLoop);
     }
