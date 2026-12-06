@@ -278,7 +278,7 @@ function startScene(sun, r, verdict, anim){
     if('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
     else if('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.0;
 
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(30, W/Hh, 0.01, 100);
@@ -311,7 +311,7 @@ function startScene(sun, r, verdict, anim){
       Math.sin(altR),
       -Math.cos(rR)*Math.cos(altR)
     ).normalize();
-    var key = new THREE.DirectionalLight(0xffeac2, 3.6);
+    var key = new THREE.DirectionalLight(0xfff0d6, 2.35);
     key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
     key.castShadow = true;
     key.shadow.mapSize.width = 2048;
@@ -323,8 +323,8 @@ function startScene(sun, r, verdict, anim){
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.02;
     scene.add(key);
-    scene.add(new THREE.HemisphereLight(0xcfe0f0, 0x8b959e, 0.45));
-    scene.add(new THREE.AmbientLight(0xffffff, 0.05));
+    scene.add(new THREE.HemisphereLight(0xcfe0f0, 0x7f8a94, 0.5));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.07));
 
     // camera orbit state
     var st = {az: 0.62, pol: 1.22, dist: maxd*2.35, drag:false, lx:0, ly:0, pinch:0};
