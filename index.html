@@ -457,7 +457,7 @@ function render(){
   var facts=[['اتجاه الشمس',verdict==='gone'?'—':compassName(sun.az)+' · '+Math.round(sun.az)+'°'],['ارتفاع الشمس',verdict==='gone'?'—':Math.round(sun.alt)+'°'],['الشروق',ss?hm(ss.rise):'—'],['الغروب',ss?hm(ss.set):'—']];
   var rows=[6,8,10,12,14,16,18].map(function(h){
     var sp=sunPos(toUTC(y,m,d,h,0),from[1],from[2]);
-    var v=decide(sp.alt,relAngle(sp.az,brg));
+    var __keep=window.__DI; var v=decide(sp.alt,relAngle(sp.az,brg)); window.__DI=__keep;
     var side=v==='gone'?'أي حتة':v==='high'?'مفيش فرق':v==='front'?'ورا':v==='back'?'قدام':v==='sunRight'?'شمال':'يمين';
     return {t:h+':00',sun:v==='gone'?'غايبة':compassName(sp.az),side:side,gone:v==='gone'};
   });
