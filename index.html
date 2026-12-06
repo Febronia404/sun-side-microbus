@@ -311,7 +311,8 @@ function startScene(sun, r, verdict, anim){
       Math.sin(altR),
       -Math.cos(rR)*Math.cos(altR)
     ).normalize();
-    var key = new THREE.DirectionalLight(0xfff0d6, 2.35);
+    var __night = (sun && sun.alt!=null && sun.alt<=0);
+    var key = new THREE.DirectionalLight(0xfff0d6, __night?0.45:2.35);
     key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
     key.castShadow = true;
     key.shadow.mapSize.width = 2048;
@@ -323,7 +324,7 @@ function startScene(sun, r, verdict, anim){
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.02;
     scene.add(key);
-    scene.add(new THREE.HemisphereLight(0xcfe0f0, 0x7f8a94, 0.5));
+    scene.add(new THREE.HemisphereLight(0x8fa6bd, 0x5a636b, __night?0.35:0.5));
     scene.add(new THREE.AmbientLight(0xffffff, 0.07));
 
     // camera orbit state
@@ -426,20 +427,20 @@ function arSide(k){return k==='left'?'الشمال':'اليمين';}
 function walkRoute(rt,dt){
   var co=rt.geometry.coordinates,pts=[],cum=[0],tot=0,i;
   for(i=0;i<co.length;i++){pts.push({lat:co[i][1],lng:co[i][0]});if(i>0){tot+=distanceKm([0,pts[i-1].lat,pts[i-1].lng],[0,pts[i].lat,pts[i].lng]);}cum.push(tot);}
-  var dur=rt.duration||60,N=24,T={front:0,right:0,back:0,left:0},sw=null,prev=null,hasSun=false;
+  var dur=rt.duration||60,N=24,T={front:0,right:0,back:0,left:0},sw=null,prev=null,hasSun=false,lit=0,unlit=0;
   for(i=0;i<=N;i++){
     var f=i/N,target=f*tot,k=1;
     while(k<pts.length-1&&cum[k]<target)k++;
     var brg2=bearing([0,pts[k-1].lat,pts[k-1].lng],[0,pts[k].lat,pts[k].lng]);
     var pos=pts[k],t=new Date(dt.getTime()+f*dur*1000),sp=sunPos(t,pos.lat,pos.lng);
     var e=sunExposure(sp.alt,relAngle(sp.az,brg2)),step=dur/N/60;
-    if(sp.alt>0){hasSun=true;T.front+=e.front*step;T.right+=e.right*step;T.back+=e.back*step;T.left+=e.left*step;}
+    if(sp.alt>0){hasSun=true;lit++;T.front+=e.front*step;T.right+=e.right*step;T.back+=e.back*step;T.left+=e.left*step;}else{unlit++;}
     var d2=e.left-e.right,side=d2>0.02?'left':(d2<-0.02?'right':null);
     if(side&&prev&&side!==prev&&!sw&&f*dur/60>=3&&f<=0.9){sw={from:prev,to:side,min:Math.round(f*dur/60)};}
     if(side)prev=side;
   }
   var sum=Math.max(1e-6,T.front+T.right+T.back+T.left);
-  return {T:{front:T.front/sum,right:T.right/sum,back:T.back/sum,left:T.left/sum},switchAt:sw,dur:dur,dist:(rt.distance||0)/1000,hasSun:hasSun};
+  return {T:{front:T.front/sum,right:T.right/sum,back:T.back/sum,left:T.left/sum},switchAt:sw,dur:dur,dist:(rt.distance||0)/1000,hasSun:hasSun,partial:(lit>0&&unlit>0)};
 }
 function answerFromTotals(T){
   var latSmall=(T.left<0.25&&T.right<0.25),v,row='';
@@ -467,7 +468,8 @@ function routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim){
     var pg=document.getElementById('prt');
     if(pg){
       var t='الطريق الحقيقي <bdi>'+Math.round(w.dist)+'</bdi> كم · حوالي <bdi>'+Math.round(w.dur/60)+'</bdi> دقيقة.';
-      if(w.switchAt&&(A.v==='sunRight'||A.v==='sunLeft')){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' '+(w.switchAt.to==='left'?'للشمال':'لليمين')+' بعد <bdi>'+w.switchAt.min+'</bdi> دقيقة.';}
+      if(w.partial){var ss3=sunriseSunset(y,m,d,from[1],from[2]);t+=' والشمس '+(sunPos(toUTC(y,m,d,hh,mi),from[1],from[2]).alt<0?'بتطلع حوالي <bdi>'+(ss3?hm(ss3.rise):'—')+'</bdi> خلال المشوار.':'بتغيب حوالي <bdi>'+(ss3?hm(ss3.set):'—')+'</bdi> خلال المشوار.');}
+      else if(w.switchAt&&(A.v==='sunRight'||A.v==='sunLeft')){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' '+(w.switchAt.to==='left'?'للشمال':'لليمين')+' بعد <bdi>'+w.switchAt.min+'</bdi> دقيقة.';}
       else{t+=' والشمس على نفس الناحية طول المشوار.';}
       pg.innerHTML=t;
     }
