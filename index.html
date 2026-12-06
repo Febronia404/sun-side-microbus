@@ -461,7 +461,7 @@ function routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim){
     var pg=document.getElementById('prt');
     if(pg){
       var t='الطريق الحقيقي <bdi>'+Math.round(w.dist)+'</bdi> كم · حوالي <bdi>'+Math.round(w.dur/60)+'</bdi> دقيقة.';
-      if(w.switchAt&&(A.v==='sunRight'||A.v==='sunLeft')){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' لـ'+arSide(w.switchAt.to)+' بعد <bdi>'+w.switchAt.min+'</bdi> دقيقة.';}
+      if(w.switchAt&&(A.v==='sunRight'||A.v==='sunLeft')){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' '+(w.switchAt.to==='left'?'للشمال':'لليمين')+' بعد <bdi>'+w.switchAt.min+'</bdi> دقيقة.';}
       else{t+=' والشمس على نفس الناحية طول المشوار.';}
       pg.innerHTML=t;
     }
