@@ -1,1 +1,309 @@
-<!-- placeholder -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تروح فين الشمس من على قفا الفلاح؟</title>
+<style>
+  :root{
+    --sand:#f4efe4; --card:#fffdf8; --ink:#2b2620; --ink2:#6f6457;
+    --line:#e4dac8; --teal:#0f766e; --warm:#c2560f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--sand);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",system-ui,-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%;}
+  body{padding:14px 12px 40px}
+  .card{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:20px 16px 18px;box-shadow:0 1px 2px rgba(43,38,32,.05)}
+  h1{font-size:24px;line-height:1.35;margin:0 0 6px;letter-spacing:0}
+  .fact{font-size:12px;color:var(--ink2);margin:0 0 10px}
+  .intro{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 4px}
+  h2{font-size:12px;font-weight:700;color:var(--ink2);margin:22px 0 10px;
+    letter-spacing:.02em;text-transform:none}
+  .form{display:grid;gap:12px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field label{font-size:12px;color:var(--ink2)}
+  select,input{width:100%;min-width:0;padding:11px 12px;font:inherit;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:8px;appearance:none}
+  input[dir=ltr]{text-align:right}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .answer{font-size:26px;font-weight:800;line-height:1.3;margin:0 0 8px;color:var(--teal)}
+  p{font-size:15px;line-height:1.75;margin:0 0 10px}
+  bdi{font-variant-numeric:tabular-nums}
+  .scene{margin:12px 0 6px}
+  .scene svg{width:100%;height:auto;display:block;border-radius:14px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 0}
+  .facts div{background:var(--card);padding:10px 12px}
+  .facts dt{font-size:11px;color:var(--ink2);margin:0 0 3px}
+  .facts dd{margin:0;font-size:15px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th{font-size:11px;font-weight:700;color:var(--ink2)}
+  td.side{font-weight:700;color:var(--teal)}
+  tr.gone td{color:var(--ink2)}
+  .note{border:1px solid #efd9b8;background:#fdf6e9;border-radius:10px;padding:12px 14px;margin:22px 0 0}
+  .note b{display:block;font-size:13px;margin:0 0 4px}
+  .note p{font-size:13.5px;margin:0;line-height:1.7;color:#4a4034}
+  .closing{font-size:12px;color:var(--ink2);margin:18px 0 0;line-height:1.7}
+  @media (max-width:380px){ .row{grid-template-columns:1fr} h1{font-size:21px} }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>تروح فين الشمس من على قفا الفلاح؟</h1>
+  <p class="fact">أي مشوار، أي ساعة</p>
+  <p class="intro">الميكروباص بيمشي في اتجاه، والشمس واقفة في اتجاه تاني. اختاري المشوار والساعة، والصفحة تقولك تقعدي في أي ناحية.</p>
+  <h2>مشوارك</h2>
+  <div class="form">
+    <div class="row">
+      <div class="field"><label for="f">من</label><select id="f"></select></div>
+      <div class="field"><label for="t">إلى</label><select id="t"></select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="d">التاريخ</label><input id="d" type="date" dir="ltr"></div>
+      <div class="field"><label for="h">الوقت</label><input id="h" type="time" dir="ltr"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="now">دلوقتي</button>
+      <button id="swap">اعكسي المشوار</button>
+    </div>
+  </div>
+  <div id="out"></div>
+  <div class="note"><b>خدي بالك</b><p>الحساب على اتجاه الخط المستقيم بين المدينتين. لو الطريق بيلف أو الميكروباص غيّر اتجاهه، الشمس هتتنقل ناحية تانية، فاتأكدي بعينك أول ما تركي.</p></div>
+  <p class="closing">كل المواعيد بتوقيت مصر. الصفحة بتحسب في تليفونك، ومفيش حاجة بتتبعت منها.</p>
+</div>
+<script>
+var CITIES=[["سيدي سالم",31.2719,30.7858],["كفر الشيخ",31.1091,30.9426],["دسوق",31.1341,30.6460],["فوه",31.2035,30.5502],["رشيد",31.3940,30.4148],["دمنهور",31.0425,30.4728],["المحلة الكبرى",30.9697,31.1681],["طنطا",30.7865,31.0004],["الإسكندرية",31.2001,29.9187],["مرسى مطروح",31.3543,27.2373],["بنها",30.4660,31.1848],["شبين الكوم",30.5503,31.0106],["الزقازيق",30.5765,31.5041],["العاشر من رمضان",30.3032,31.7403],["المنصورة",31.0409,31.3785],["دمياط",31.4175,31.8144],["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],["الفيوم",29.3084,30.8428],["بني سويف",29.0661,31.0994],["المنيا",28.0871,30.7618],["أسيوط",27.1783,31.1859],["سوهاج",26.5591,31.6957],["قنا",26.1551,32.7160],["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],["سفاجا",26.7542,33.9415],["مرسى علم",25.0676,34.8790],["شرم الشيخ",27.9654,34.3618],["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["السويس",29.9668,32.5498],["العريش",31.1321,33.8033]];
+var RAD=Math.PI/180, DEG=180/Math.PI;
+function lastWeekdayUTC(y,mo,wd){var last=new Date(Date.UTC(y,mo,0));var diff=(last.getUTCDay()-wd+7)%7;return Date.UTC(y,mo-1,last.getUTCDate()-diff);}
+function egyptOffset(y,m,d){var start=lastWeekdayUTC(y,4,5),end=lastWeekdayUTC(y,10,4),t=Date.UTC(y,m-1,d);return (t>=start&&t<end+86400000)?3:2;}
+function toUTC(y,m,d,hh,mm){return new Date(Date.UTC(y,m-1,d,hh-egyptOffset(y,m,d),mm));}
+function egyptNow(){var t=Date.now(),g=new Date(t+2*3600000);var off=egyptOffset(g.getUTCFullYear(),g.getUTCMonth()+1,g.getUTCDate());var e=new Date(t+off*3600000);return {y:e.getUTCFullYear(),m:e.getUTCMonth()+1,d:e.getUTCDate(),hh:e.getUTCHours(),mm:e.getUTCMinutes()};}
+function solarParams(jd){var T=(jd-2451545.0)/36525.0;var L0=(280.46646+T*(36000.76983+T*0.0003032))%360;var M=357.52911+T*(35999.05029-0.0001537*T);var e=0.016708634-T*(0.000042037+0.0000001267*T);var Mr=M*RAD;var C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289;var trueLong=L0+C;var omega=125.04-1934.136*T;var lam=trueLong-0.00569-0.00478*Math.sin(omega*RAD);var eps0=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60;var eps=eps0+0.00256*Math.cos(omega*RAD);var decl=Math.asin(Math.sin(eps*RAD)*Math.sin(lam*RAD))*DEG;var y=Math.pow(Math.tan((eps*RAD)/2),2);var eq=4*DEG*(y*Math.sin(2*L0*RAD)-2*e*Math.sin(Mr)+4*e*y*Math.sin(Mr)*Math.cos(2*L0*RAD)-0.5*y*y*Math.sin(4*L0*RAD)-1.25*e*e*Math.sin(2*Mr));return {decl:decl,eq:eq};}
+function sunPos(dt,lat,lng){var jd=dt.getTime()/86400000+2440587.5;var p=solarParams(jd);var minutesUTC=((jd+0.5)%1)*1440;var tst=(minutesUTC+p.eq+4*lng+1440*2)%1440;var H=tst/4-180;var hr=H*RAD,la=lat*RAD,dr=p.decl*RAD;var sinAlt=Math.max(-1,Math.min(1,Math.sin(la)*Math.sin(dr)+Math.cos(la)*Math.cos(dr)*Math.cos(hr)));var alt=Math.asin(sinAlt)*DEG;var azS=Math.atan2(Math.sin(hr),Math.cos(hr)*Math.sin(la)-Math.tan(dr)*Math.cos(la))*DEG;return {alt:alt,az:(azS+180+360)%360};}
+function sunriseSunset(y,m,d,lat,lng){var jd=Date.UTC(y,m-1,d,12,0)/86400000+2440587.5;var p=solarParams(jd);var cosH=Math.cos(90.833*RAD)/(Math.cos(lat*RAD)*Math.cos(p.decl*RAD))-Math.tan(lat*RAD)*Math.tan(p.decl*RAD);if(cosH<-1||cosH>1)return null;var H=Math.acos(cosH)*DEG;var noon=720-4*lng-p.eq;var off=egyptOffset(y,m,d)*60;var norm=function(x){return ((x+off)%1440+1440)%1440;};return {rise:norm(noon-4*H),set:norm(noon+4*H)};}
+function bearing(a,b){var p1=a[1]*RAD,p2=b[1]*RAD,dl=(b[2]-a[2])*RAD;var y=Math.sin(dl)*Math.cos(p2);var x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return (Math.atan2(y,x)*DEG+360)%360;}
+function distanceKm(a,b){var R=6371,dLat=(b[1]-a[1])*RAD,dLng=(b[2]-a[2])*RAD;var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[1]*RAD)*Math.cos(b[1]*RAD)*Math.sin(dLng/2)*Math.sin(dLng/2);return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+function relAngle(sunAz,brg){var r=(sunAz-brg)%360;if(r>180)r-=360;if(r<-180)r+=360;return r;}
+var COMPASS=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'];
+function compassName(az){return COMPASS[Math.round((((az%360)+360)%360)/45)%8];}
+function decide(alt,r){if(alt<-0.833)return 'gone';if(alt>70)return 'high';var a=Math.abs(r);if(a<=25)return 'front';if(a>=155)return 'back';return r>0?'sunRight':'sunLeft';}
+function sitSide(v){switch(v){case 'sunRight':return 'left';case 'sunLeft':return 'right';case 'front':return 'back';case 'back':return 'front';case 'high':return 'none';default:return 'any';}}
+function headline(v){switch(v){case 'sunRight':return 'اقعدي على الشمال';case 'sunLeft':return 'اقعدي على اليمين';case 'front':return 'اقعدي ورا';case 'back':return 'اقعدي قدام';case 'high':return 'الشمس فوق دماغك';default:return 'الشمس غايبة';}}
+function subline(v,toName,lowSun){var low=lowSun?' والشمس واطية، فالفرق بين الناحيتين واضح.':'.';switch(v){case 'sunRight':return 'الشمس جاية من ناحية اليمين، فالقعدة الحلوة على الشمال — الكرسي اللي على إيدك الشمال وانتِ رايحة '+toName+low;case 'sunLeft':return 'الشمس جاية من ناحية الشمال، فالقعدة الحلوة على اليمين — الكرسي اللي على إيدك اليمين وانتِ رايحة '+toName+low;case 'front':return 'الشمس جاية من قدام الميكروباص، فالناحيتين بيجيلهم شمس. اقعدي في آخر كرسي ورا عشان الشمس تبقى في ضهرك.';case 'back':return 'الشمس جاية من ورا، فخدي أي كرسي قدام والشمس هتبقى في ضهرك.';case 'high':return 'الشمس عالية قوي في السما، فالناحيتين هيتعبوا. لو تقدري استني شوية، أو اقعدي بعيد عن الإزاز.';default:return 'الشمس تحت الأفق، مفيش شمس تتحمي منها. اقعدي في أي حتة.';}}
+function hm(minutes){var h=Math.floor(minutes/60),m=Math.round(minutes%60);if(m===60){m=0;h=(h+1)%24;}return h+':'+(m<10?'0':'')+m;}
+function pad2(n){return (n<10?'0':'')+n;}
+var HOR=148, ROADY=218, BUSX=178, SUNTOP=30, VBH=260;
+function skyPalette(alt){if(alt<-0.833)return {a:'#1b2440',b:'#3b4a6b',c:'#9d6053',g:'#6f6350',night:true};if(alt<5)return {a:'#7fb2d6',b:'#c9dcee',c:'#ffcf9b',g:'#e8d4b2',night:false};if(alt<18)return {a:'#5aa7d4',b:'#a9d4ed',c:'#ffe1b2',g:'#f0e2c8',night:false};return {a:'#3f9bd6',b:'#8ec9ea',c:'#e6f3fb',g:'#f2e5cb',night:false};}
+function palm(x,k,col){return '<g transform="translate('+x+','+ROADY+') scale('+k+')"><path d="M0 0 C-1.8 -11 -2 -21 0 -32" fill="none" stroke="'+col+'" stroke-width="3.4" stroke-linecap="round"/><path d="M0 -32 C-8 -37 -14 -34 -18 -28" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 -32 C8 -37 14 -34 18 -28" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 -32 C-5 -40 -3 -45 1 -48" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 -32 C5 -39 9 -42 13 -44" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 -32 C-5 -34 -10 -42 -11 -46" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 -32 C-11 -31 -16 -27 -18 -23" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round"/><path d="M0 -32 C11 -31 16 -27 18 -23" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round"/></g>';}
+function wheel(x,y,anim){var s='<g transform="translate('+x+','+y+')">';s+='<ellipse rx="15" ry="15" fill="#33303a"/>';s+='<g>';if(anim)s+='<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.8s" repeatCount="indefinite"/>';s+='<circle r="6.4" fill="#e8e2d6"/><path d="M0 -5.4 V5.4 M-5.4 0 H5.4" stroke="#a49b8c" stroke-width="1.7" stroke-linecap="round"/></g></g>';return s;}
+function sceneCaption(verdict,sun){var h=Math.round(Math.abs(sun.alt))+'°';var dir=(sitSide(verdict)==='right')?'الشمال':'اليمين';switch(verdict){case 'sunRight':return 'الميكروباص ماشي ناحية '+dir+' في الصورة، والشمس على إيدك اليمين بارتفاع '+h+'.';case 'sunLeft':return 'الميكروباص ماشي ناحية '+dir+' في الصورة، والشمس على إيدك الشمال بارتفاع '+h+'.';case 'front':return 'الميكروباص ماشي ناحية اليمين في الصورة، والشمس جاية من قدامه بارتفاع '+h+'.';case 'back':return 'الميكروباص ماشي ناحية اليمين في الصورة، والشمس وراه بارتفاع '+h+'.';case 'high':return 'الشمس فوق دماغك بارتفاع '+h+'، يعني مفيش ناحية أهدى من التانية.';default:return 'الشمس تحت الأفق، والميكروباص ماشي بنور الفوانيس.';}}
+function busSVG(sit,verdict,alt,sunRight,anim,gone){
+  var x0=100,x1=238,yT=166,yB=206,DX=18,DY=-11;
+  var litFront=(verdict==='front')||((verdict==='sunRight'||verdict==='sunLeft')&&sunRight);
+  var darkFront=(verdict==='back');
+  var roofLit=alt>12&&!gone;
+  var b='';
+  b+='<ellipse cx="176" cy="219" rx="86" ry="6" fill="#241f2b" opacity="0.26"/>';
+  b+='<g transform="translate('+BUSX+','+ROADY+') scale(1.16) translate('+(-BUSX)+','+(-ROADY)+')">';
+  b+='<g>';
+  if(anim)b+='<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0" keyTimes="0;0.5;1" dur="1.7s" repeatCount="indefinite"/>';
+  b+='<ellipse cx="'+(128+DX)+'" cy="'+(206+DY+4)+'" rx="13" ry="13" fill="#2a2731"/>';
+  b+='<ellipse cx="'+(214+DX)+'" cy="'+(206+DY+4)+'" rx="13" ry="13" fill="#2a2731"/>';
+  b+='<path d="M'+x0+' '+yT+' L'+x1+' '+yT+' L'+(x1+DX)+' '+(yT+DY)+' L'+(x0+DX)+' '+(yT+DY)+' Z" fill="url(#roofG)" stroke="#c9bca7" stroke-width="1.2" stroke-linejoin="round"/>';
+  if(roofLit)b+='<path d="M'+x0+' '+yT+' L'+x1+' '+yT+' L'+(x1+DX)+' '+(yT+DY)+' L'+(x0+DX)+' '+(yT+DY)+' Z" fill="#fff2cf" opacity="0.55"/>';
+  b+='<path d="M'+(x0+16)+' '+(yT-4)+' L'+(x1+DX-6)+' '+(yT-4)+'" stroke="#b3a58d" stroke-width="2.6" stroke-linecap="round"/>';
+  b+='<path d="M'+(x0+34)+' '+(yT-4)+' V'+yT+' M'+(x0+92)+' '+(yT-4)+' V'+yT+' M'+(x0+124)+' '+(yT-4)+' V'+yT+'" stroke="#b3a58d" stroke-width="1.6"/>';
+  b+='<path d="M'+x1+' '+yT+' L'+(x1+DX)+' '+(yT+DY)+' L'+(x1+DX)+' '+(yB+DY)+' L'+x1+' '+yB+' Z" fill="url(#frontG)" stroke="#c6b9a4" stroke-width="1.3" stroke-linejoin="round"/>';
+  b+='<path d="M'+(x1+3)+' '+(yT+5)+' L'+(x1+DX-3)+' '+(yT+DY+4)+' L'+(x1+DX-3)+' '+(yT+DY+18)+' L'+(x1+3)+' '+(yT+20)+' Z" fill="#d7ecf6" stroke="#b9ab94" stroke-width="1"/>';
+  b+='<path d="M'+(x1+3)+' '+(yT+22)+' L'+(x1+DX-3)+' '+(yT+DY+20)+'" stroke="#cfc3ae" stroke-width="1"/>';
+  b+='<circle cx="'+(x1+9)+'" cy="'+(yB-13)+'" r="3.6" fill="#ffe9a8" stroke="#c9a45f" stroke-width="1"/>';
+  b+='<path d="M'+(x1+2)+' '+(yB-4)+' L'+(x1+DX-1)+' '+(yB+DY-2)+'" stroke="#8f8577" stroke-width="3" stroke-linecap="round"/>';
+  if(litFront)b+='<path d="M'+x1+' '+yT+' L'+(x1+DX)+' '+(yT+DY)+' L'+(x1+DX)+' '+(yB+DY)+' L'+x1+' '+yB+' Z" fill="#ffd88a" opacity="0.42"/>';
+  if(darkFront)b+='<path d="M'+x1+' '+yT+' L'+(x1+DX)+' '+(yT+DY)+' L'+(x1+DX)+' '+(yB+DY)+' L'+x1+' '+yB+' Z" fill="#26314a" opacity="0.22"/>';
+  b+='<path d="M'+x0+' '+yB+' L'+x1+' '+yB+' L'+x1+' '+yT+' L'+x0+' '+yT+' Z" fill="url(#bodyG)" stroke="#c6b9a4" stroke-width="1.5" stroke-linejoin="round"/>';
+  b+='<path d="M'+x0+' '+yB+' L'+x1+' '+yB+' L'+x1+' '+yT+' L'+x0+' '+yT+' Z" fill="url(#shadeG)"/>';
+  var wins=[[110,148],[154,186],[192,220]];
+  for(var q=0;q<wins.length;q++){b+='<rect x="'+wins[q][0]+'" y="'+(yT+7)+'" width="'+(wins[q][1]-wins[q][0])+'" height="18" rx="3" fill="#d7ecf6" stroke="#b9ab94" stroke-width="1.1"/>';}
+  b+='<rect x="224" y="'+(yT+5)+'" width="12" height="'+(yB-yT-9)+'" rx="2.5" fill="#f6f1e5" stroke="#c6b9a4" stroke-width="1.1"/>';
+  b+='<rect x="226" y="'+(yT+7)+'" width="8" height="16" rx="2" fill="#d7ecf6" stroke="#b9ab94" stroke-width="0.9"/>';
+  b+='<path d="M225 '+(yB-16)+' h5" stroke="#9c9184" stroke-width="1.8" stroke-linecap="round"/>';
+  b+='<rect x="'+(x0+2)+'" y="'+(yB-13)+'" width="'+(x1-x0-4)+'" height="6.5" rx="2" fill="#c2560f" opacity="0.92"/>';
+  b+='<path d="M'+(x0+2)+' '+(yT+1.5)+' H'+(x1-2)+'" stroke="#fff6df" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>';
+  b+='<path d="M'+(x0+2)+' '+(yB-2)+' H'+(x1-2)+'" stroke="#b9ab94" stroke-width="1.4" opacity="0.8"/>';
+  b+='<path d="M'+(x1-1)+' '+(yT+8)+' l9 -3" stroke="#9c9184" stroke-width="1.7" stroke-linecap="round"/>';
+  b+='<rect x="'+(x1+7)+'" y="'+(yT+2)+'" width="5" height="8" rx="2" fill="#8f8577"/>';
+  b+=wheel(128,206,anim)+wheel(214,206,anim);
+  var hl='',tagArt='',tagTxt=null;
+  if(sit==='left'||sit==='right'){
+    hl='<rect x="'+(x0-3)+'" y="'+(yT-3)+'" width="'+(x1-x0+6)+'" height="'+(yB-yT+6)+'" rx="9" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="2.6"/>';
+    tagArt='<path d="M'+(x0-4)+' '+(yT+12)+' L'+(x0-8)+' '+(yT+4)+'" stroke="#0f766e" stroke-width="1.6"/><rect x="'+(x0-64)+'" y="'+(yT-8)+'" width="58" height="17" rx="8.5" fill="#0f766e"/>';
+    tagTxt={x:x0-35,y:yT+3.5};
+  }else if(sit==='back'){
+    hl='<rect x="'+(x0-3)+'" y="'+(yT-3)+'" width="56" height="'+(yB-yT+6)+'" rx="8" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.6"/>';
+    tagArt='<path d="M'+(x0-2)+' '+(yT+14)+' L'+(x0-8)+' '+(yT+6)+'" stroke="#0f766e" stroke-width="1.6"/><rect x="'+(x0-64)+'" y="'+(yT-6)+'" width="58" height="17" rx="8.5" fill="#0f766e"/>';
+    tagTxt={x:x0-35,y:yT+5.5};
+  }else if(sit==='front'){
+    hl='<rect x="'+(x1-52)+'" y="'+(yT-3)+'" width="'+(52+DX+3)+'" height="'+(yB-yT+6)+'" rx="8" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.6"/>';
+    tagArt='<path d="M'+(x1+DX+2)+' '+(yT+14)+' L'+(x1+DX+14)+' '+(yT+6)+'" stroke="#0f766e" stroke-width="1.6"/><rect x="'+(x1+DX+16)+'" y="'+(yT-6)+'" width="58" height="17" rx="8.5" fill="#0f766e"/>';
+    tagTxt={x:x1+DX+45,y:yT+5.5};
+  }
+  b+=hl+tagArt;
+  b+='</g></g>';
+  var out={art:b,tag:null};
+  if(tagTxt){
+    var fx=BUSX+1.16*(tagTxt.x-BUSX), fy=ROADY+1.16*(tagTxt.y-ROADY);
+    out.tag={x:fx,y:fy};
+  }
+  return out;
+}
+function sceneSVG(sun,r,verdict,anim){
+  var gone=verdict==='gone';
+  var alt=Math.max(0,Math.min(90,sun.alt));
+  var dirMix=Math.sin(r*RAD)*(1-0.45*Math.abs(Math.cos(r*RAD)))+0.55*Math.cos(r*RAD);
+  var sx=Math.max(28,Math.min(372,BUSX+165*dirMix));
+  var sy=(HOR-20)-(alt/90)*((HOR-20)-SUNTOP);
+  var pal=skyPalette(sun.alt);
+  var sit=sitSide(verdict);
+  var mirror=(sit==='right');
+  var sunCol=alt>40?'#ffe479':alt>15?'#ffd35c':'#ffb257';
+  var sunRight=sx>BUSX;
+  var s=[];
+  s.push('<defs>');
+  s.push('<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+pal.a+'"/><stop offset="0.6" stop-color="'+pal.b+'"/><stop offset="1" stop-color="'+pal.c+'"/></linearGradient>');
+  s.push('<linearGradient id="grdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+pal.c+'"/><stop offset="1" stop-color="'+pal.g+'"/></linearGradient>');
+  s.push('<radialGradient id="sunGlow"><stop offset="0" stop-color="'+sunCol+'" stop-opacity="0.5"/><stop offset="1" stop-color="'+sunCol+'" stop-opacity="0"/></radialGradient>');
+  s.push('<linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfcf8"/><stop offset="1" stop-color="#e6e0d1"/></linearGradient>');
+  s.push('<linearGradient id="roofG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffefb"/><stop offset="1" stop-color="#f0e8d8"/></linearGradient>');
+  s.push('<linearGradient id="frontG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2e4"/><stop offset="1" stop-color="#e2d9c4"/></linearGradient>');
+  s.push('<linearGradient id="shadeG" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0.15" stop-color="#26314a" stop-opacity="0"/><stop offset="1" stop-color="#26314a" stop-opacity="0.24"/></linearGradient>');
+  s.push('<linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>');
+  s.push('<linearGradient id="roadG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55525f"/><stop offset="1" stop-color="#3c3a46"/></linearGradient>');
+  s.push('</defs>');
+  s.push('<rect x="0" y="0" width="400" height="'+(HOR+2)+'" fill="url(#skyG)"/>');
+  if(pal.night){s.push('<g fill="#fff8e0" opacity="0.8"><circle cx="46" cy="30" r="1.1"/><circle cx="96" cy="56" r="0.9"/><circle cx="150" cy="24" r="1.2"/><circle cx="268" cy="36" r="1"/><circle cx="322" cy="66" r="0.9"/><circle cx="366" cy="28" r="1.1"/><circle cx="212" cy="52" r="0.8"/></g>');}
+  if(!gone){
+    s.push('<circle cx="'+sx+'" cy="'+sy+'" r="48" fill="url(#sunGlow)"/>');
+    var rays='';
+    for(var k=0;k<12;k++){var ang=k*30*RAD;rays+='<line x1="'+(19*Math.cos(ang)).toFixed(2)+'" y1="'+(19*Math.sin(ang)).toFixed(2)+'" x2="'+(26*Math.cos(ang)).toFixed(2)+'" y2="'+(26*Math.sin(ang)).toFixed(2)+'" stroke="'+sunCol+'" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>';}
+    s.push('<g transform="translate('+sx+','+sy+')"><g>');
+    if(anim)s.push('<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="120s" repeatCount="indefinite"/>');
+    s.push(rays+'</g></g>');
+    s.push('<circle cx="'+sx+'" cy="'+sy+'" r="12.5" fill="'+sunCol+'"/>');
+    s.push('<circle cx="'+sx+'" cy="'+sy+'" r="12.5" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.7"/>');
+    s.push('<line x1="'+sx+'" y1="'+sy+'" x2="'+BUSX+'" y2="158" stroke="#e8a86a" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.7"/>');
+  }
+  s.push('<rect x="0" y="'+HOR+'" width="400" height="'+(ROADY-HOR)+'" fill="url(#grdG)"/>');
+  s.push('<path d="M0 '+HOR+' V170 Q54 154 116 168 Q176 182 236 166 Q300 150 400 170 V'+HOR+' Z" fill="'+pal.g+'" opacity="0.65"/>');
+  var trees='';
+  for(var i=0;i<6;i++){var px=-60+i*100;trees+=i%2===0?palm(px,1.7,pal.night?'#4c4636':'#8a7a5c'):palm(px,1.15,pal.night?'#4c4636':'#9d8d6c');}
+  s.push('<g transform="translate(0,0)"><g>');
+  if(anim)s.push('<animateTransform attributeName="transform" type="translate" from="0 0" to="-100 0" dur="7s" repeatCount="indefinite"/>');
+  s.push(trees+'</g></g>');
+  s.push('<rect x="0" y="'+(ROADY-5)+'" width="400" height="5" fill="#cbbfa2" opacity="0.9"/>');
+  s.push('<rect x="0" y="'+ROADY+'" width="400" height="'+(VBH-ROADY)+'" fill="url(#roadG)"/>');
+  s.push('<rect x="0" y="'+ROADY+'" width="400" height="1.6" fill="#7d7889" opacity="0.8"/>');
+  var dashes='';
+  for(var j=0;j<12;j++){dashes+='<rect x="'+(-44+j*44)+'" y="238" width="20" height="4" rx="2" fill="#f0e6c8" opacity="0.7"/>';}
+  s.push('<g transform="translate(0,0)"><g>');
+  if(anim)s.push('<animateTransform attributeName="transform" type="translate" from="0 0" to="-44 0" dur="1.1s" repeatCount="indefinite"/>');
+  s.push(dashes+'</g></g>');
+  if(!gone){
+    var lpx=BUSX+dirMix*105;
+    s.push('<ellipse cx="'+lpx+'" cy="228" rx="88" ry="9" fill="'+sunCol+'" opacity="'+(alt<25?0.18:0.1)+'"/>');
+    var len=26+88*Math.max(0,1-alt/70);
+    var dxs=-Math.cos(r*RAD)*len;
+    s.push('<ellipse cx="'+(BUSX+dxs*0.5)+'" cy="227" rx="'+(50+len*0.55)+'" ry="8" fill="#241f2b" opacity="0.15"/>');
+  }
+  if(gone)s.push('<path d="M262 200 L396 182 L396 222 L262 208 Z" fill="url(#beamG)"/>');
+  var bus=busSVG(sit,verdict,alt,sunRight,anim,gone);
+  s.push(bus.art);
+  var labels='';
+  if(bus.tag){
+    var tx=mirror?(400-bus.tag.x):bus.tag.x;
+    labels+='<text x="'+tx.toFixed(1)+'" y="'+bus.tag.y.toFixed(1)+'" text-anchor="middle" font-size="11.6" font-weight="700" fill="#ffffff">اقعدي هنا</text>';
+  }
+  if(!gone){
+    var lx=sx<BUSX?sx+33:sx-33,anchor=sx<BUSX?'start':'end';
+    if(lx>388){lx=sx-33;anchor='end';}
+    var flx=mirror?(400-lx):lx;
+    var fanchor=mirror?(anchor==='start'?'end':'start'):anchor;
+    labels+='<text x="'+flx+'" y="'+(sy+3.5)+'" text-anchor="'+fanchor+'" font-size="9.5" font-weight="700" fill="#6b5a45" opacity="0.65">'+Math.round(sun.alt)+'°</text>';
+  }
+  return '<svg class="scene" viewBox="0 0 400 260" role="img" aria-label="ميكروباص بزاوية ثلاثية الأبعاد على الطريق، والشمس مرسومة في مكانها الحقيقي في السما">'
+    +(mirror?'<g transform="translate(400,0) scale(-1,1)">':'')+s.join('')+(mirror?'</g>':'')+labels+'</svg>';
+}
+var qs=new URLSearchParams(location.search);
+var nowE=egyptNow();
+var selF=document.getElementById('f'),selT=document.getElementById('t'),inD=document.getElementById('d'),inH=document.getElementById('h'),out=document.getElementById('out');
+CITIES.forEach(function(c,i){selF.appendChild(new Option(c[0],i));selT.appendChild(new Option(c[0],i));});
+function idxOf(name,fallback){for(var i=0;i<CITIES.length;i++){if(CITIES[i][0]===name)return i;}return fallback;}
+selF.value=idxOf(qs.get('from')||'سيدي سالم',0);
+selT.value=idxOf(qs.get('to')||'كفر الشيخ',1);
+inD.value=qs.get('date')||(nowE.y+'-'+pad2(nowE.m)+'-'+pad2(nowE.d));
+inH.value=qs.get('time')||(pad2(nowE.hh)+':'+pad2(nowE.mm));
+var anim=!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(t){return t;}
+function render(){
+  var from=CITIES[+selF.value],to=CITIES[+selT.value];
+  var dp=(inD.value||'').split('-').map(Number),tp=(inH.value||'').split(':').map(Number);
+  var y=dp[0],m=dp[1],d=dp[2],hh=tp[0],mi=tp[1];
+  var valid=from[0]!==to[0]&&!!y&&!!m&&!!d&&!isNaN(hh)&&!isNaN(mi);
+  if(!valid){out.innerHTML='<h2>النتيجة</h2><p>اختاري مدينتين مختلفتين الأول.</p>';return;}
+  var dt=toUTC(y,m,d,hh,mi);
+  var sun=sunPos(dt,from[1],from[2]);
+  var brg=bearing(from,to);
+  var r=relAngle(sun.az,brg);
+  var verdict=decide(sun.alt,r);
+  var dist=distanceKm(from,to);
+  var ss=sunriseSunset(y,m,d,from[1],from[2]);
+  var low=sun.alt<12&&sun.alt>0;
+  var why='';
+  if(verdict==='gone'){
+    var mins=hh*60+mi;
+    var when=ss?(mins<ss.rise?'، لسه هتطلع '+hm(ss.rise):'، وغابت '+hm(ss.set)):'';
+    why='الشمس تحت الأفق الساعة <bdi>'+hm(mins)+'</bdi>'+when+'. المشوار حوالي <bdi>'+Math.round(dist)+'</bdi> كم في خط مستقيم.';
+  }else{
+    var dg=function(n){return '<bdi>'+n+'°</bdi>';};
+    why='الشمس دلوقتي في '+compassName(sun.az)+' ('+dg(Math.round(sun.az))+')، والطريق من '+from[0]+' ناحية '+to[0]+' رايح '+compassName(brg)+' ('+dg(Math.round(brg))+'). ';
+    if(verdict==='sunRight')why+='يعني الشمس على إيدك اليمين بفارق '+dg(Math.round(Math.abs(r)))+'، والضل على الناحية التانية.';
+    if(verdict==='sunLeft')why+='يعني الشمس على إيدك الشمال بفارق '+dg(Math.round(Math.abs(r)))+'، والضل على الناحية التانية.';
+    if(verdict==='front')why+='الشمس جاية من قدامك بفارق '+dg(Math.round(Math.abs(r)))+' بس.';
+    if(verdict==='back')why+='الشمس وراك بفارق '+dg(Math.round(Math.abs(r)))+'.';
+    if(verdict==='high')why+='والشمس فوق دماغك بارتفاع '+dg(Math.round(sun.alt))+'، يعني مفيش ناحية مضمونة.';
+    why+=' المشوار حوالي <bdi>'+Math.round(dist)+'</bdi> كم في خط مستقيم.';
+  }
+  var facts=[['اتجاه الشمس',verdict==='gone'?'—':compassName(sun.az)+' · '+Math.round(sun.az)+'°'],['ارتفاع الشمس',verdict==='gone'?'—':Math.round(sun.alt)+'°'],['الشروق',ss?hm(ss.rise):'—'],['الغروب',ss?hm(ss.set):'—']];
+  var rows=[6,8,10,12,14,16,18].map(function(h){
+    var sp=sunPos(toUTC(y,m,d,h,0),from[1],from[2]);
+    var v=decide(sp.alt,relAngle(sp.az,brg));
+    var side=v==='gone'?'أي حتة':v==='high'?'مفيش فرق':v==='front'?'ورا':v==='back'?'قدام':v==='sunRight'?'شمال':'يمين';
+    return {t:h+':00',sun:v==='gone'?'غايبة':compassName(sp.az),side:side,gone:v==='gone'};
+  });
+  var h='';
+  h+='<h2>النتيجة</h2>';
+  h+='<p class="answer">'+headline(verdict)+'</p>';
+  h+='<p>'+subline(verdict,to[0],low)+'</p>';
+  h+='<div class="scene">'+sceneSVG(sun,r,verdict,anim)+'</div>';
+  h+='<p>'+sceneCaption(verdict,sun)+'</p>';
+  h+='<p>'+why+'</p>';
+  h+='<dl class="facts">'+facts.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>';}).join('')+'</dl>';
+  h+='<h2>لو سافرت في وقت تاني</h2>';
+  h+='<table><thead><tr><th>الساعة</th><th>الشمس في</th><th>تقعدي</th></tr></thead><tbody>';
+  h+=rows.map(function(x){return '<tr class="'+(x.gone?'gone':'')+'"><td>'+x.t+'</td><td>'+x.sun+'</td><td class="side">'+x.side+'</td></tr>';}).join('');
+  h+='</tbody></table>';
+  out.innerHTML=h;
+}
+[selF,selT,inD,inH].forEach(function(el){el.addEventListener('change',render);});
+document.getElementById('now').addEventListener('click',function(){var n=egyptNow();inD.value=n.y+'-'+pad2(n.m)+'-'+pad2(n.d);inH.value=pad2(n.hh)+':'+pad2(n.mm);render();});
+document.getElementById('swap').addEventListener('click',function(){var a=selF.value;selF.value=selT.value;selT.value=a;render();});
+render();
+</script>
+</body>
+</html>
