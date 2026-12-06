@@ -381,7 +381,7 @@ function startScene(sun, r, verdict, anim){
         var sx = (v.x*0.5+0.5)*W, sy = (-v.y*0.5+0.5)*Hh;
         var hw = tag.offsetWidth/2 + 4;
         tag.style.left = Math.max(hw, Math.min(W-hw, sx)) + 'px';
-        tag.style.top = Math.max(10, sy - 30) + 'px';
+        tag.style.top = Math.max(4, sy - tag.offsetHeight - 2) + 'px';
       }
       SC.raf = requestAnimationFrame(frameLoop);
     }
@@ -410,6 +410,56 @@ inD.value=qs.get('date')||(nowE.y+'-'+pad2(nowE.m)+'-'+pad2(nowE.d));
 inH.value=qs.get('time')||(pad2(nowE.hh)+':'+pad2(nowE.mm));
 var anim=!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function esc(t){return t;}
+
+var RT=0;
+function arSide(k){return k==='left'?'الشمال':'اليمين';}
+function walkRoute(rt,dt){
+  var co=rt.geometry.coordinates,pts=[],cum=[0],tot=0,i;
+  for(i=0;i<co.length;i++){pts.push({lat:co[i][1],lng:co[i][0]});if(i>0){tot+=distanceKm([0,pts[i-1].lat,pts[i-1].lng],[0,pts[i].lat,pts[i].lng]);}cum.push(tot);}
+  var dur=rt.duration||60,N=24,T={front:0,right:0,back:0,left:0},sw=null,prev=null;
+  for(i=0;i<=N;i++){
+    var f=i/N,target=f*tot,k=1;
+    while(k<pts.length-1&&cum[k]<target)k++;
+    var brg2=bearing([0,pts[k-1].lat,pts[k-1].lng],[0,pts[k].lat,pts[k].lng]);
+    var pos=pts[k],t=new Date(dt.getTime()+f*dur*1000),sp=sunPos(t,pos.lat,pos.lng);
+    var e=sunExposure(sp.alt,relAngle(sp.az,brg2)),step=dur/N/60;
+    if(sp.alt>0){T.front+=e.front*step;T.right+=e.right*step;T.back+=e.back*step;T.left+=e.left*step;}
+    var d2=e.left-e.right,side=d2>0.02?'left':(d2<-0.02?'right':null);
+    if(side&&prev&&side!==prev&&!sw){sw={from:prev,to:side,min:Math.round(f*dur/60)};}
+    if(side)prev=side;
+  }
+  var sum=Math.max(1e-6,T.front+T.right+T.back+T.left);
+  return {T:{front:T.front/sum,right:T.right/sum,back:T.back/sum,left:T.left/sum},switchAt:sw,dur:dur,dist:(rt.distance||0)/1000};
+}
+function answerFromTotals(T){
+  var latSmall=(T.left<0.25&&T.right<0.25),v,row='';
+  if(latSmall){v=(T.back<T.front)?'front':'back';}
+  else{v=(T.left<T.right)?'sunRight':'sunLeft';if(Math.min(T.front,T.back)<0.06){row=(T.back<T.front)?'ورا':'قدام';}}
+  var ans=(v==='front')?'اقعدي ورا':(v==='back')?'اقعدي قدام':(v==='sunRight')?('اقعدي على الشمال'+(row?' و'+row:'')):('اقعدي على اليمين'+(row?' و'+row:''));
+  var why=(v==='front')?'الشمس من قدامك':(v==='back')?'الشمس وراك':(v==='sunRight')?'الشمس على اليمين':'الشمس على الشمال';
+  return {v:v,ans:ans,pill:why+'، '+ans,row:row};
+}
+function routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim){
+  var my=++RT;
+  var url='https://router.project-osrm.org/route/v1/driving/'+from[2]+','+from[1]+';'+to[2]+','+to[1]+'?overview=simplified&geometries=geojson';
+  fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    if(my!==RT)return;
+    var rt=j.routes&&j.routes[0];if(!rt||!rt.geometry)throw 0;
+    var w=walkRoute(rt,toUTC(y,m,d,hh,mi)),A=answerFromTotals(w.T);
+    window.__DI={v:A.v,ans:A.ans,pill:A.pill,row:A.row};
+    var pa=document.getElementById('pans');if(pa)pa.textContent=A.ans;
+    var pg=document.getElementById('prt');
+    if(pg){
+      var t='الطريق الحقيقي بالعربية <bdi>'+Math.round(w.dist)+'</bdi> كم في حوالي <bdi>'+Math.round(w.dur/60)+'</bdi> دقيقة.';
+      if(w.switchAt){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' لـ'+arSide(w.switchAt.to)+' بعد حوالي <bdi>'+w.switchAt.min+'</bdi> دقيقة من المشوار.';}
+      else{t+=' والشمس على نفس الناحية طول المشوار.';}
+      pg.innerHTML=t;
+    }
+    var tg=document.getElementById('ptag');if(tg)tg.querySelector('.ptagtxt').textContent=A.pill;
+    startScene(sun,relAngle(sun.az,brg),A.v,anim);
+  }).catch(function(){if(my!==RT)return;var pg=document.getElementById('prt');if(pg)pg.textContent='معرفناش نجيب الطريق الحقيقي، فالحساب كله على الخط المستقيم.';});
+}
+
 function render(){
   stopScene();
   var from=CITIES[+selF.value],to=CITIES[+selT.value];
@@ -449,11 +499,12 @@ function render(){
   });
   var h='';
   h+='<h2>النتيجة</h2>';
-  h+='<p class="answer">'+headline(verdict)+'</p>';
+  h+='<p class="answer" id="pans">'+headline(verdict)+'</p>';
   h+='<p>'+subline(verdict,to[0],low)+'</p>';
   h+='<div class="scene">'+sceneHTML(verdict)+'</div>';
   h+='<p>'+sceneCaption(verdict,sun)+'</p>';
   h+='<p>'+why+'</p>';
+  h+='<p id="prt" class="routenote">بندوّر على الطريق الحقيقي بالعربية…</p>';
   h+='<dl class="facts">'+facts.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>';}).join('')+'</dl>';
   h+='<h2>لو سافرت في وقت تاني</h2>';
   h+='<table><thead><tr><th>الساعة</th><th>الشمس في</th><th>تقعدي</th></tr></thead><tbody>';
@@ -461,6 +512,7 @@ function render(){
   h+='</tbody></table>';
   out.innerHTML=h;
   startScene(sun,r,verdict,anim);
+  routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim);
 }
 [selF,selT,inD,inH].forEach(function(el){el.addEventListener('change',render);});
 document.getElementById('now').addEventListener('click',function(){var n=egyptNow();inD.value=n.y+'-'+pad2(n.m)+'-'+pad2(n.d);inH.value=pad2(n.hh)+':'+pad2(n.mm);render();});
@@ -468,5 +520,5 @@ document.getElementById('swap').addEventListener('click',function(){var a=selF.v
 render();
 </script>
 
-  <p class="credits">3D model: Toyota Hiace Super GL 2018 by Abdelrahman Elbaqsawi, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified (decimated for web). Interior photo and the rest from Wikimedia Commons: Rutger van der Maar, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; Ethan Llamas, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></body>
+  <p class="credits">3D model: Toyota Hiace Super GL 2018 by Abdelrahman Elbaqsawi, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>nd the rest from Wikimedia Commons: Rutger van der Maar, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; Ethan Llamas, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></body>
 </html>
