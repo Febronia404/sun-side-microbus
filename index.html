@@ -139,24 +139,16 @@ function decideInfo(alt,r){
  var cosT=Math.cos(th*RAD);
  if(alt<-0.833) return {v:'gone',shaded:'none',pill:'الشمس غايبة',row:'',e:e,th:th};
  if(alt>70) return {v:'high',shaded:'none',pill:'الشمس فوق دماغك',row:'',e:e,th:th};
- var lat=[['left',e.left],['right',e.right]].sort(function(a,b){return a[1]-b[1];});
- var lon=[['front',e.front],['back',e.back]].sort(function(a,b){return a[1]-b[1];});
- var latSmall = (e.left<0.25 && e.right<0.25);
+ var latD=Math.abs(e.left-e.right), lonD=Math.abs(e.back-e.front);
+ var side=(e.left<e.right)?'left':'right';
+ var noseOff=Math.min(th,360-th);
+ var pureAxis=((noseOff<=8||noseOff>=172) && latD<0.12);
  var v,shaded,row='';
- if(latSmall){ // sun near the nose or tail axis: answer front/back
-   if(cosT>0){v='front';shaded='back';row='';}
-   else {v='back';shaded='front';row='';}
- } else {
-   var side = lat[0][0]; // shaded lateral side
-   shaded = side;
-   v = (side==='left') ? 'sunRight' : 'sunLeft';
-   var noseOff = Math.abs(((th>180?360-th:th)));
-   var oblique = (noseOff>=25 && noseOff<=70);
-   if(oblique){ row = (cosT>0)?'ورا':'قدام'; }
-   else {
-     var other = lon[0][1];
-     if(other<=0.02){ row = (lon[0][0]==='back')?'ورا':'قدام'; }
-   }
+ if(pureAxis){ v=(e.back<e.front)?'front':'back'; shaded=(v==='front')?'back':'front'; }
+ else {
+   shaded=side;
+   v=(side==='left')?'sunRight':'sunLeft';
+   if(lonD>0.03){ row=(e.back<e.front)?'ورا':'قدام'; }
  }
  var ans = (v==='front')?'اقعدي ورا':(v==='back')?'اقعدي قدام':(v==='sunRight')?('اقعدي على الشمال'+(row?' و'+row:'')):('اقعدي على اليمين'+(row?' و'+row:''));
  var why;
@@ -443,9 +435,10 @@ function walkRoute(rt,dt){
   return {T:{front:T.front/sum,right:T.right/sum,back:T.back/sum,left:T.left/sum},switchAt:sw,dur:dur,dist:(rt.distance||0)/1000,hasSun:hasSun,partial:(lit>0&&unlit>0)};
 }
 function answerFromTotals(T){
-  var latSmall=(T.left<0.25&&T.right<0.25),v,row='';
-  if(latSmall){v=(T.back<T.front)?'front':'back';}
-  else{v=(T.left<T.right)?'sunRight':'sunLeft';if(Math.min(T.front,T.back)<0.06){row=(T.back<T.front)?'ورا':'قدام';}}
+  var latD=Math.abs(T.left-T.right),lonD=Math.abs(T.back-T.front),side=(T.left<T.right)?'left':'right';
+  var pureAxis=(latD<0.06&&Math.max(T.left,T.right)<0.12),v,row='';
+  if(pureAxis){v=(T.back<T.front)?'front':'back';}
+  else{v=(side==='left')?'sunRight':'sunLeft';if(lonD>0.03){row=(T.back<T.front)?'ورا':'قدام';}}
   var ans=(v==='front')?'اقعدي ورا':(v==='back')?'اقعدي قدام':(v==='sunRight')?('اقعدي على الشمال'+(row?' و'+row:'')):('اقعدي على اليمين'+(row?' و'+row:''));
   var why=(v==='front')?'الشمس من قدامك':(v==='back')?'الشمس وراك':(v==='sunRight')?'الشمس على اليمين':'الشمس على الشمال';
   return {v:v,ans:ans,pill:why+'، '+ans,row:row};
