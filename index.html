@@ -72,6 +72,17 @@
 .phint{font-size:12px;color:#7a848e;margin:8px 2px 0}
 .credits{font-size:11px;color:#8b949c;line-height:1.8;margin:20px 0 0;border-top:1px solid #e6eaee;padding-top:12px}
 .credits a{color:#8b949c}
+.fb{margin:26px 0 8px;padding:14px;border:1px solid #e6eaee;border-radius:14px;background:#fbfcfd}
+.fb h2{font-size:15px;margin:0 0 4px}
+.fbsub{font-size:12px;color:#8b949c;margin:0 0 10px}
+.fb textarea,.fb input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:9px;border:1px solid #d7dde4;border-radius:10px;margin-bottom:8px;background:#fff;color:#12222e}
+.fb textarea{resize:vertical;min-height:70px}
+.fb button{font:inherit;font-size:13px;font-weight:700;padding:9px 18px;border-radius:10px;border:0;background:#12222e;color:#fff}
+.fb button:disabled{opacity:.6}
+.fbout{font-size:12.5px;margin:8px 0 0;line-height:1.5}
+.fbout.ok{color:#1a7f4b}
+.fbout.bad{color:#b3261e}
+.fbout a{color:#12222e}
 
 .pframe canvas{width:100%;height:100%;display:block;touch-action:none}
 .pinside{width:100%;height:100%;object-fit:cover;display:block}
@@ -526,7 +537,38 @@ function render(){
 document.getElementById('now').addEventListener('click',function(){var n=egyptNow();inD.value=n.y+'-'+pad2(n.m)+'-'+pad2(n.d);inH.value=pad2(n.hh)+':'+pad2(n.mm);render();});
 document.getElementById('swap').addEventListener('click',function(){var a=selF.value;selF.value=selT.value;selT.value=a;render();});
 render();
+var FEEDBACK_TO='febroniamarco83@gmail.com';
+(function(){
+  var f=document.getElementById('fbf'); if(!f) return;
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var m=document.getElementById('fbm').value.trim(), n=document.getElementById('fbn').value.trim();
+    var out=document.getElementById('fbout'), btn=document.getElementById('fbb');
+    if(!m){ out.className='fbout bad'; out.textContent='اكتبي الشكوى الأول.'; return; }
+    btn.disabled=true; out.className='fbout'; out.textContent='بنبعت…';
+    fetch('https://formsubmit.co/ajax/'+FEEDBACK_TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:m,name:n||'بدون اسم',_subject:'شكوى من صفحة الميكروباص'})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){ if(String(j.success)!=='true') throw 0; out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset(); })
+      .catch(function(){
+        out.className='fbout bad';
+        out.innerHTML='مقدرناش نبعت دلوقتي. <a id="fblink" href="#">ابعتيها من الإيميل</a>';
+        var a=document.getElementById('fblink');
+        if(a) a.href='mailto:'+FEEDBACK_TO+'?subject='+encodeURIComponent('شكوى من صفحة الميكروباص')+'&body='+encodeURIComponent(m+(n?' — '+n:''));
+      })
+      .then(function(){ btn.disabled=false; });
+  });
+})();
 </script>
 
+  <section class="fb" id="fb">
+  <h2>عندك شكوى أو ملاحظة؟</h2>
+  <p class="fbsub">اكتبيها هنا وبتوصل لصاحبة الصفحة.</p>
+  <form id="fbf">
+    <textarea id="fbm" rows="3" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
+    <input id="fbn" type="text" placeholder="اسمك أو رقم موبايلك (اختياري)">
+    <button type="submit" id="fbb">ابعت</button>
+  </form>
+  <p id="fbout" class="fbout" role="status"></p>
+</section>
   <p class="credits">3D model: Toyota Hiace Super GL 2018 by Abdelrahman Elbaqsawi, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>nd the rest from Wikimedia Commons: Rutger van der Maar, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; Ethan Llamas, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></body>
 </html>
