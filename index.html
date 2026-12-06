@@ -246,7 +246,7 @@ function sceneHTML(verdict){
   return '<div class="photoview">'
     + '<div class="pframe" id="pframe">'
     + '<canvas id="bus3d"></canvas>'
-    + '<div id="ptag" class="ptag hidden"><span class="ptagtxt"></span><span class="ptagarrow">▼</span></div>'
+    + '<div id="ptag" class="ptag hidden"><span class="ptagtxt"></span></div>'
     + '</div>'
     + '</div>'
     + '<p class="phint">اسحبي بصباعك تلفّيه، وافردي صوابعك تكبّريه.</p>'
@@ -425,7 +425,7 @@ function walkRoute(rt,dt){
     var e=sunExposure(sp.alt,relAngle(sp.az,brg2)),step=dur/N/60;
     if(sp.alt>0){T.front+=e.front*step;T.right+=e.right*step;T.back+=e.back*step;T.left+=e.left*step;}
     var d2=e.left-e.right,side=d2>0.02?'left':(d2<-0.02?'right':null);
-    if(side&&prev&&side!==prev&&!sw){sw={from:prev,to:side,min:Math.round(f*dur/60)};}
+    if(side&&prev&&side!==prev&&!sw&&f*dur/60>=3&&f<=0.9){sw={from:prev,to:side,min:Math.round(f*dur/60)};}
     if(side)prev=side;
   }
   var sum=Math.max(1e-6,T.front+T.right+T.back+T.left);
@@ -451,7 +451,7 @@ function routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim){
     var pg=document.getElementById('prt');
     if(pg){
       var t='الطريق الحقيقي <bdi>'+Math.round(w.dist)+'</bdi> كم · حوالي <bdi>'+Math.round(w.dur/60)+'</bdi> دقيقة.';
-      if(w.switchAt){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' لـ'+arSide(w.switchAt.to)+' بعد <bdi>'+w.switchAt.min+'</bdi> دقيقة.';}
+      if(w.switchAt&&(A.v==='sunRight'||A.v==='sunLeft')){t+=' والشمس بتتحول من '+arSide(w.switchAt.from)+' لـ'+arSide(w.switchAt.to)+' بعد <bdi>'+w.switchAt.min+'</bdi> دقيقة.';}
       else{t+=' والشمس على نفس الناحية طول المشوار.';}
       pg.innerHTML=t;
     }
