@@ -8,7 +8,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0D9488">
+<meta name="theme-color" content="#0E1219">
+<meta name="description" content="اختاري المشوار والساعة، والصفحة تقولك تقعدي في أي ناحية من الميكروباص عشان الشمس تبقى في ضهرك. حساب حقيقي لمكان الشمس في مصر.">
+<link rel="canonical" href="https://wain-elshams.pages.dev/">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="الشمس والميكروباص">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="تروح فين الشمس من على قفا الفلاح؟">
+<meta property="og:description" content="اختاري المشوار والساعة، والصفحة تقولك تقعدي في أي ناحية من الميكروباص عشان الشمس تبقى في ضهرك.">
+<meta property="og:url" content="https://wain-elshams.pages.dev/">
+<meta property="og:image" content="https://wain-elshams.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ميكروباص أبيض على خلفية داكنة وشمس ذهبية">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تروح فين الشمس من على قفا الفلاح؟">
+<meta name="twitter:description" content="اختاري المشوار والساعة، والصفحة تقولك تقعدي في أي ناحية من الميكروباص عشان الشمس تبقى في ضهرك.">
+<meta name="twitter:image" content="https://wain-elshams.pages.dev/og.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,7 +56,7 @@ h2{font-size:17px;margin:28px 0 8px}
   display:grid;grid-template-columns:1fr auto;align-items:start;gap:16px}
 .brand h1{font-size:26px}
 .brand .fact{margin:6px 0 0;font-size:13px;color:var(--grey)}
-.themebtn{width:38px;height:38px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);
+.themebtn{width:44px;height:44px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);
   display:grid;place-items:center;cursor:pointer;padding:0;border-radius:0}
 .themebtn svg{width:17px;height:17px;display:block}
 .themebtn .ic-sun{display:none}
@@ -49,12 +67,12 @@ h2{font-size:17px;margin:28px 0 8px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{display:grid;gap:4px}
 .field label{font-size:11px;letter-spacing:.12em;color:var(--grey)}
-input,select,textarea{font:inherit;font-size:15px;font-weight:400;color:var(--fg);background:var(--field);
+input,select,textarea{font:inherit;font-size:15px;font-weight:400;color:var(--fg);background:var(--field);min-height:44px;
   border:1.5px solid var(--line);border-radius:0;padding:10px 12px;width:100%;appearance:none}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--fg);outline-offset:1px}
 textarea{resize:vertical;min-height:84px}
 .actions{display:flex;gap:10px;margin-top:2px}
-button{font:inherit;font-size:15px;font-weight:400;cursor:pointer;border-radius:0;padding:10px 18px;
+button{font:inherit;font-size:15px;font-weight:400;cursor:pointer;border-radius:0;padding:10px 18px;min-height:44px;
   border:1.5px solid var(--fg);background:transparent;color:var(--fg)}
 button.primary{background:var(--fg);color:var(--bg)}
 #out{margin-top:8px}
@@ -109,7 +127,29 @@ tr.gone td.side::before{background:transparent;border:1px solid var(--grey)}
 .about h2{font-size:17px;margin:16px 0 4px}
 .about p{margin:0;font-size:13px;color:var(--grey);line-height:1.8}
 .credits{font-size:11px;color:var(--grey);line-height:1.7;margin:26px 0 0;padding:0 22px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.pload{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:13px;color:var(--grey)}
+.updated{font-size:11px;letter-spacing:.06em;color:var(--grey);margin:14px 0 0}
 .credits a,.about a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}
+/* motion: short, one-time, purposeful. all of it off under reduced-motion. */
+button,input,select,textarea,a,.themebtn{transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
+button:hover{transform:translateY(-1px)}
+button.primary:hover{opacity:.9}
+button:not(.primary):hover{background:var(--fg);color:var(--bg)}
+.themebtn:hover{transform:rotate(-10deg)}
+tr{transition:background-color .16s ease}
+tr:hover td{background:rgba(242,244,247,.045)}
+html:not([data-theme="dark"]) tr:hover td{background:rgba(17,24,39,.04)}
+.verdict{overflow:hidden}
+.verdict.paint{animation:paintwipe .52s cubic-bezier(.22,.61,.36,1) both}
+@keyframes paintwipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.rv{opacity:0;transform:translateY(10px);transition:opacity .26s ease-out,transform .26s ease-out}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
+  .rv{opacity:1;transform:none}
+  .verdict.paint{animation:none}
+}
 @media (max-width:420px){
   .brand h1{font-size:26px}
   .row{grid-template-columns:1fr}
@@ -117,6 +157,8 @@ tr.gone td.side::before{background:transparent;border:1px solid var(--grey)}
 }
 </style>
 <script src="routes.js" defer></script>
+<script src="routes2.js" defer></script>
+<script src="routes3.js" defer></script>
 </head>
 <body>
 <header class="top">
@@ -152,7 +194,7 @@ tr.gone td.side::before{background:transparent;border:1px solid var(--grey)}
   <p class="closing">كل المواعيد بتوقيت مصر. الصفحة بتحسب في تليفونك، ومفيش حاجة بتتبعت منها.</p>
 </main>
 <script>
-var CITIES=[["سيدي سالم",31.2719,30.7858],["كفر الشيخ",31.1091,30.9426],["دسوق",31.1341,30.6460],["فوه",31.2035,30.5502],["رشيد",31.3940,30.4148],["دمنهور",31.0425,30.4728],["المحلة الكبرى",30.9697,31.1681],["طنطا",30.7865,31.0004],["الإسكندرية",31.2001,29.9187],["مرسى مطروح",31.3543,27.2373],["بنها",30.4660,31.1848],["شبين الكوم",30.5503,31.0106],["الزقازيق",30.5765,31.5041],["العاشر من رمضان",30.3032,31.7403],["المنصورة",31.0409,31.3785],["دمياط",31.4175,31.8144],["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],["الفيوم",29.3084,30.8428],["بني سويف",29.0661,31.0994],["المنيا",28.0871,30.7618],["أسيوط",27.1783,31.1859],["سوهاج",26.5591,31.6957],["قنا",26.1551,32.7160],["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],["سفاجا",26.7542,33.9415],["مرسى علم",25.0676,34.8790],["شرم الشيخ",27.9654,34.3618],["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["السويس",29.9668,32.5498],["العريش",31.1321,33.8033],["مطوبس",31.2933,30.5233],["بيلا",31.1728,31.221],["قلين",31.0482,30.8543],["الحامول",31.3305,31.1749],["بلطيم",31.5544,31.0903],["الرياض",31.2348,30.9425]];
+var CITIES=[["سيدي سالم",31.2719,30.7858],["كفر الشيخ",31.1091,30.9426],["دسوق",31.1341,30.6460],["فوه",31.2035,30.5502],["رشيد",31.3940,30.4148],["دمنهور",31.0425,30.4728],["المحلة الكبرى",30.9697,31.1681],["طنطا",30.7865,31.0004],["الإسكندرية",31.2001,29.9187],["مرسى مطروح",31.3543,27.2373],["بنها",30.4660,31.1848],["شبين الكوم",30.5503,31.0106],["الزقازيق",30.5765,31.5041],["العاشر من رمضان",30.3032,31.7403],["المنصورة",31.0409,31.3785],["دمياط",31.4175,31.8144],["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],["الفيوم",29.3084,30.8428],["بني سويف",29.0661,31.0994],["المنيا",28.0871,30.7618],["أسيوط",27.1783,31.1859],["سوهاج",26.5591,31.6957],["قنا",26.1551,32.7160],["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],["سفاجا",26.7542,33.9415],["مرسى علم",25.0676,34.8790],["شرم الشيخ",27.9654,34.3618],["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["السويس",29.9668,32.5498],["العريش",31.1321,33.8033],["مطوبس",31.2933,30.5233],["بيلا",31.1728,31.221],["قلين",31.0482,30.8543],["الحامول",31.3305,31.1749],["بلطيم",31.5544,31.0903],["الرياض",31.2348,30.9425],["الخارجة",25.4419,30.5581],["الطور",28.2417,33.6236],["السادس من أكتوبر",29.9723,30.9409],["شبرا الخيمة",30.1286,31.2422],["كفر الدوار",31.1328,30.1335],["إيتاي البارود",30.8870,30.6647],["أبو حمص",31.1006,30.3129],["بلبيس",30.4188,31.5646],["فاقوس",30.7264,31.7984],["أبو كبير",30.7252,31.6709],["ميت غمر",30.7169,31.2578],["طلخا",31.0522,31.3732],["رأس البر",31.5132,31.8337],["كفر الزيات",30.8206,30.8158],["زفتى",30.7153,31.2471],["منوف",30.4665,30.9340],["أشمون",30.2956,30.9761],["قويسنا",30.5457,31.1343],["دهب",28.4964,34.5146],["نويبع",29.0350,34.6617],["سانت كاترين",28.5675,33.9536],["رأس غارب",28.3594,33.0778],["القصير",26.1048,34.2798],["ملوي",27.7319,30.8411],["جرجا",26.3374,31.8912],["إسنا",25.2937,32.5532],["إدفو",24.9803,32.8747],["سيوة",29.2035,25.5192],["العلمين",30.8339,28.9493]];
 var RAD=Math.PI/180, DEG=180/Math.PI;
 function lastWeekdayUTC(y,mo,wd){var last=new Date(Date.UTC(y,mo,0));var diff=(last.getUTCDay()-wd+7)%7;return Date.UTC(y,mo-1,last.getUTCDate()-diff);}
 function egyptOffset(y,m,d){var start=lastWeekdayUTC(y,4,5),end=lastWeekdayUTC(y,10,4),t=Date.UTC(y,m-1,d);return (t>=start&&t<end+86400000)?3:2;}
@@ -280,7 +322,8 @@ function sceneHTML(verdict){
   var side = sitSide(verdict);
   return '<div class="photoview">'
     + '<div class="pframe" id="pframe">'
-    + '<canvas id="bus3d"></canvas>'
+    + '<canvas id="bus3d" role="img" aria-label="ميكروباص تلاتي الأبعاد — اسحبي بصباعك تلفّيه وافردي صوابعك تكبّريه"></canvas>'
+    + '<p class="pload" id="pload">بنجهّز الميكروباص…</p>'
     + '<svg class="sunglyph" id="sunglyph" width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">'
     + '<circle cx="13" cy="13" r="5" fill="currentColor"></circle>'
     + '<g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">'
@@ -297,6 +340,7 @@ function sceneHTML(verdict){
 }
 
 function startScene(sun, r, verdict, anim){
+  var token = {};
   var cv = document.getElementById('bus3d');
   if(!cv) return;
   var frame = document.getElementById('pframe');
@@ -343,8 +387,10 @@ function startScene(sun, r, verdict, anim){
     scene.add(ground);
 
     // sun
-    var altR = Math.max(-0.2, (sun && sun.alt!=null ? sun.alt : 35)) * Math.PI/180;
-    var rR = (r||0) * Math.PI/180;
+    var altDeg = (sun && sun.alt!=null ? sun.alt : 35);
+    var rDeg = (r||0);
+    var altR = Math.max(-0.2, altDeg) * Math.PI/180;
+    var rR = rDeg * Math.PI/180;
     var sunDir = new THREE.Vector3(
       Math.sin(rR)*Math.cos(altR),
       Math.sin(altR),
@@ -352,7 +398,9 @@ function startScene(sun, r, verdict, anim){
     ).normalize();
     var __night = (sun && sun.alt!=null && sun.alt<=0);
     var __noSun = !sun || sun.alt==null || sun.alt<=0;
-    var key = new THREE.DirectionalLight(0xfff0d6, __night?0.45:2.35);
+    function warmHex(a){var t=Math.max(0,Math.min(1,(a+1)/26));function m(x,y){return Math.round(x+(y-x)*t);}return 'rgb('+m(255,255)+','+m(168,243)+','+m(90,226)+')';}
+    function warmth(a){var t=Math.max(0,Math.min(1,(a+1)/26));return new THREE.Color(0xffa85a).lerp(new THREE.Color(0xfff3e2),t);}
+    var key = new THREE.DirectionalLight(warmth(altDeg), __night?0.45:2.35);
     key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
     key.castShadow = true;
     key.shadow.mapSize.width = 2048;
@@ -369,6 +417,19 @@ function startScene(sun, r, verdict, anim){
 
     // camera orbit state
     var st = {az: 0.62, pol: 1.22, dist: maxd*2.35, drag:false, lx:0, ly:0, pinch:0};
+    var tw = null;
+    if(anim && window.__prevSun && typeof window.__prevSun.alt==='number' &&
+       (Math.abs(window.__prevSun.alt-altDeg)>0.25 || Math.abs(window.__prevSun.r-rDeg)>0.25)){
+      tw = {t0:performance.now(), dur:620, a0:window.__prevSun.alt, r0:window.__prevSun.r};
+    }
+    window.__prevSun = {alt:altDeg, r:rDeg};
+    function curSun(){
+      if(!tw) return {alt:altDeg, r:rDeg};
+      var k=(performance.now()-tw.t0)/tw.dur;
+      if(k>=1){ tw=null; return {alt:altDeg, r:rDeg}; }
+      var e=1-Math.pow(1-k,3);
+      return {alt:tw.a0+(altDeg-tw.a0)*e, r:tw.r0+(rDeg-tw.r0)*e};
+    }
     function place(){
       var x = st.dist*Math.sin(st.pol)*Math.sin(st.az);
       var y = st.dist*Math.cos(st.pol);
@@ -412,7 +473,25 @@ function startScene(sun, r, verdict, anim){
       }
     }, {passive:false});
 
+    var __inView = true;
+    if('IntersectionObserver' in window){
+      try{ new IntersectionObserver(function(es){ __inView = es[0].isIntersecting; },{threshold:0.04}).observe(frame); }catch(e){}
+    }
+    var gl0 = document.getElementById('sunglyph');
+    if(gl0) gl0.style.color = warmHex(altDeg);
     function frameLoop(){
+      if(!SC || SC.token!==token) return;
+      if(!__inView && !st.drag && !tw){ SC.raf = requestAnimationFrame(frameLoop); return; }
+      if(anim && !st.drag && !tw){ st.az += 0.00022; place(); }   /* slow idle drift */
+      var cs = curSun();
+      if(tw){
+        var aR2 = Math.max(-0.2, cs.alt)*Math.PI/180, rR2 = cs.r*Math.PI/180;
+        sunDir.set(Math.sin(rR2)*Math.cos(aR2), Math.sin(aR2), -Math.cos(rR2)*Math.cos(aR2)).normalize();
+        key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
+        key.color.copy(warmth(cs.alt));
+      }
+      renderer.toneMappingExposure = 1.0 + (anim ? 0.03*Math.sin(performance.now()/2600) : 0);
+      var pl=document.getElementById('pload'); if(pl) pl.remove();
       renderer.render(scene, camera);
       var cap = document.getElementById('ptag');
       var sunX = null, sunY = null;
@@ -434,7 +513,7 @@ function startScene(sun, r, verdict, anim){
       }
       SC.raf = requestAnimationFrame(frameLoop);
     }
-    SC = {renderer:renderer, raf:0};
+    SC = {renderer:renderer, raf:0, token:token};
     frameLoop();
     window.__busResize = function(){
       var W2 = frame.clientWidth || 340, H2 = Math.round(W2*0.72);
@@ -451,6 +530,7 @@ window.addEventListener('resize', function(){ if(window.__busResize) window.__bu
 var qs=new URLSearchParams(location.search);
 var nowE=egyptNow();
 var selF=document.getElementById('f'),selT=document.getElementById('t'),inD=document.getElementById('d'),inH=document.getElementById('h'),out=document.getElementById('out');
+selF.length=0;selT.length=0;
 CITIES.forEach(function(c,i){selF.appendChild(new Option(c[0],i));selT.appendChild(new Option(c[0],i));});
 function idxOf(name,fallback){for(var i=0;i<CITIES.length;i++){if(CITIES[i][0]===name)return i;}return fallback;}
 selF.value=idxOf(qs.get('from')||'سيدي سالم',0);
@@ -458,10 +538,44 @@ selT.value=idxOf(qs.get('to')||'كفر الشيخ',1);
 inD.value=qs.get('date')||(nowE.y+'-'+pad2(nowE.m)+'-'+pad2(nowE.d));
 inH.value=qs.get('time')||(pad2(nowE.hh)+':'+pad2(nowE.mm));
 var anim=!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var __lastAns=null, __rvIO=null;
+function revealInit(){
+  if(!anim || !('IntersectionObserver' in window)) return;
+  if(!__rvIO){
+    __rvIO=new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){ if(es[i].isIntersecting){ es[i].target.classList.add('in'); __rvIO.unobserve(es[i].target); } }
+    },{rootMargin:'0px 0px -6% 0px',threshold:0.05});
+  }
+  var vh=window.innerHeight||640;
+  var nodes=document.querySelectorAll('#out > *, .fb, .about, .note, .credits');
+  for(var i=0;i<nodes.length;i++){
+    var el=nodes[i];
+    if(el.classList.contains('rv')||el.classList.contains('in')) continue;
+    if(el.classList.contains('verdict')) continue;   /* the answer never hides */
+    if(el.getBoundingClientRect().top < vh*0.9) continue;   /* already on screen: no reveal */
+    el.classList.add('rv');
+    el.style.transitionDelay=(Math.min(i,4)*55)+'ms';
+    __rvIO.observe(el);
+  }
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',revealInit);}else{revealInit();}
 function esc(t){return t;}
 
 var RT=0;
 var ROUTES={};
+function decodePoly(str){
+  var i=0,lat=0,lng=0,out=[];
+  while(i<str.length){
+    var b,shift=0,res=0;
+    do{b=str.charCodeAt(i++)-63;res|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20);
+    lat+= (res&1)?~(res>>1):(res>>1);
+    shift=0;res=0;
+    do{b=str.charCodeAt(i++)-63;res|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20);
+    lng+= (res&1)?~(res>>1):(res>>1);
+    out.push([lat/1e5,lng/1e5]);
+  }
+  return out;
+}
 function arSide(k){return k==='left'?'الشمال':'اليمين';}
 function walkRoute(rt,dt){
   var co=rt.geometry.coordinates,pts=[],cum=[0],tot=0,i;
@@ -502,7 +616,7 @@ function routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim){
   var pre=(typeof ROUTES!=='undefined'&&ROUTES[key])?ROUTES[key]:null;
   var preP=null;
   if(pre){
-    var pts=pre.p.slice();
+    var pts=(pre.e?decodePoly(pre.e):pre.p).slice();
     if(iF>iT) pts.reverse();
     preP={distance:pre.d,duration:pre.t,geometry:{coordinates:pts.map(function(q){return [q[1],q[0]];})}};
   }
@@ -571,7 +685,9 @@ function render(){
   });
   var h='';
   h+='<h2>النتيجة</h2>';
-  h+='<div class="verdict"><span class="vk">اقعدي هنا</span><p class="answer" id="pans">'+headline(verdict)+'</p></div>';
+  var __ans=headline(verdict);
+  var __paint=(anim && __ans!==__lastAns); __lastAns=__ans;
+  h+='<div class="verdict'+(__paint?' paint':'')+'"><span class="vk">اقعدي هنا</span><p class="answer" id="pans">'+__ans+'</p></div>';
   h+='<div class="scene">'+sceneHTML(verdict)+'</div>';
   h+='<p id="prt" class="routenote">بندوّر على الطريق الحقيقي بالعربية…</p>';
   h+='<dl class="facts">'+facts.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>';}).join('')+'</dl>';
@@ -582,6 +698,7 @@ function render(){
   out.innerHTML=h;
   startScene(sun,r,verdict,anim);
   routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim);
+  revealInit();
 }
 [selF,selT,inD,inH].forEach(function(el){el.addEventListener('change',render);});
 var qIn=document.getElementById('q');
@@ -619,7 +736,7 @@ var FEEDBACK_TO='febroniamarco83@gmail.com';
       })
       .catch(function(){
         out.className='fbout bad';
-        out.textContent='مقدرناش نبعت دلوقتي. جرّبي تاني بعد شوية.';
+        out.textContent='مقدرناش نبعت الشكوى دلوقتي. جرّبي تاني بعد شوية، أو ابعتيها على '+FEEDBACK_TO+'.';
       })
       .then(function(){ btn.disabled=false; });
   });
@@ -638,9 +755,9 @@ window.addEventListener('error',function(){try{var o=document.getElementById('ou
     <input type="hidden" name="access_key" value="115779c0-c380-481f-99ad-e9281a3973da">
     <input type="hidden" name="subject" value="شكوى من صفحة الميكروباص">
     <input type="hidden" name="from_name" value="صفحة الميكروباص">
-    <p hidden><label>متكتبيش هنا: <input name="botcheck" type="checkbox"></label></p>
-    <textarea id="fbm" name="message" rows="3" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
-    <input id="fbn" name="contact" type="text" placeholder="اسمك أو رقم موبايلك (اختياري)">
+    <p hidden><label>متكتبيش هنا: <input name="botcheck" type="checkbox" aria-label="متكتبيش هنا"></label></p>
+    <textarea id="fbm" name="message" rows="3" aria-label="الشكوى أو الملاحظة" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
+    <input id="fbn" name="contact" type="text" aria-label="اسمك أو رقم موبايلك (اختياري)" placeholder="اسمك أو رقم موبايلك (اختياري)">
     <button type="submit" id="fbb">ابعت</button>
   </form>
   <p class="fbnote">الشكاوى بتوصل على إيميل الصفحة. أول مرة، دوّري عليها في الـ Spam وعلّميها «مش سبام» عشان تيجي في الإنبوكس بعد كده.</p>
@@ -653,6 +770,8 @@ window.addEventListener('error',function(){try{var o=document.getElementById('ou
     <p>حساب الشمس: معادلات NOAA Solar Calculator. الشروق والغروب: sunrise-sunset.org. المسافات والطريق: OpenStreetMap و OSRM (بيانات الطريق © مساهمي OpenStreetMap، متاحة تحت ODbL).</p>
     <h2>الدقة والحدود</h2>
     <p>الحساب تقريبي. بيستخدم اتجاه الخط المستقيم بين المدينتين، والطريق الحقيقي بيلف، والميكروباص ممكن يغيّر اتجاهه. والشمس بتتحسب لموقع المدينة مش لموقعك بالظبط. لو الشمس واطية قوي، الفرق بين الناحيتين بيبقى بسيط، فالأحسن تتأكدي بعينك كمان.</p>
+    <h2>آخر تحديث</h2>
+    <p>الصفحة دي آخر مرة اتحدّثت في <bdi>7 ديسمبر 2026</bdi>.</p>
     <h2>الخصوصية</h2>
     <p>مفيش أي حاجة بتتسجل ولا بتتبعت. كل الحساب بيحصل في متصفحك، ومفيش كوكيز ولا تتبع.</p>
   </section>
