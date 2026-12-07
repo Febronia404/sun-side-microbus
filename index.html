@@ -546,9 +546,10 @@ var FEEDBACK_TO='febroniamarco83@gmail.com';
     var out=document.getElementById('fbout'), btn=document.getElementById('fbb');
     if(!m){ out.className='fbout bad'; out.textContent='اكتبي الشكوى الأول.'; return; }
     btn.disabled=true; out.className='fbout'; out.textContent='بنبعت…';
-    fetch('https://formsubmit.co/ajax/'+FEEDBACK_TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:m,name:n||'بدون اسم',_subject:'شكوى من صفحة الميكروباص'})})
-      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ if(String(j.success)!=='true') throw 0; out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset(); })
+    var body=new URLSearchParams();
+    body.append('form-name','complaints'); body.append('message',m); body.append('contact',n);
+    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()})
+      .then(function(r){ if(!r.ok) throw 0; out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset(); })
       .catch(function(){
         out.className='fbout bad';
         out.innerHTML='مقدرناش نبعت دلوقتي. <a id="fblink" href="#">ابعتيها من الإيميل</a>';
@@ -563,9 +564,11 @@ var FEEDBACK_TO='febroniamarco83@gmail.com';
   <section class="fb" id="fb">
   <h2>عندك شكوى أو ملاحظة؟</h2>
   <p class="fbsub">اكتبيها هنا وبتوصل لصاحبة الصفحة.</p>
-  <form id="fbf">
-    <textarea id="fbm" rows="3" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
-    <input id="fbn" type="text" placeholder="اسمك أو رقم موبايلك (اختياري)">
+  <form id="fbf" name="complaints" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="complaints">
+    <p hidden><label>متكتبيش هنا: <input name="bot-field"></label></p>
+    <textarea id="fbm" name="message" rows="3" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
+    <input id="fbn" name="contact" type="text" placeholder="اسمك أو رقم موبايلك (اختياري)">
     <button type="submit" id="fbb">ابعت</button>
   </form>
   <p id="fbout" class="fbout" role="status"></p>
