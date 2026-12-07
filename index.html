@@ -176,7 +176,7 @@ function sceneCaption(verdict,sun){var h=Math.round(Math.abs(sun.alt))+'°';var 
 var CHUNKS=['p_t0.js','p_l0.js','p_m0.js','p_m1.js','p_m2.js','p_m3.js','p_m4.js','p_m5.js','p_m6.js'];
 function loadChunk(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){res();};s.onerror=function(){rej(new Error('chunk '+src));};document.head.appendChild(s);});}
 var __chunksP=null;
-function ensureChunks(){if(!__chunksP){__chunksP=Promise.all(CHUNKS.map(loadChunk));}return __chunksP;}
+function ensureChunks(){if(!__chunksP){__chunksP=CHUNKS.reduce(function(p,n){return p.then(function(){return loadChunk(n);});},Promise.resolve());}return __chunksP;}
 function warmChunks(){try{ensureChunks();}catch(e){}}
 var H = {three:false, loader:false, model:null, busy:false, waiters:[], raf:0, ctx:null, err:''};
 
