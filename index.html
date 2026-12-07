@@ -67,6 +67,10 @@ h2{font-size:17px;margin:28px 0 8px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{display:grid;gap:4px}
 .field label{font-size:11px;letter-spacing:.12em;color:var(--grey)}
+.combo{position:relative}
+.sugg{position:absolute;inset-inline:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;background:var(--panel,var(--bg));border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.38);max-height:242px;overflow:auto;z-index:30}
+.sugg li{padding:11px 12px;border-radius:9px;cursor:pointer;font-size:15px;line-height:1.5}
+.sugg li.on{background:var(--fg);color:var(--bg)}
 input,select,textarea{font:inherit;font-size:15px;font-weight:400;color:var(--fg);background:var(--field);min-height:44px;
   border:1.5px solid var(--line);border-radius:0;padding:10px 12px;width:100%;appearance:none}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--fg);outline-offset:1px}
@@ -164,7 +168,7 @@ html:not([data-theme="dark"]) tr:hover td{background:rgba(17,24,39,.04)}
 <header class="top">
   <div class="brand">
     <h1>تروح فين الشمس من على قفا الفلاح؟</h1>
-    <p class="fact">ميكروباص الكسراوي · سيدي سالم ← كفر الشيخ</p>
+    <p class="fact">ميكروباص الكسراوي</p>
   </div>
   <button id="theme" class="themebtn" type="button" aria-label="تبديل الوضع الليلي" aria-pressed="false">
     <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
@@ -172,13 +176,12 @@ html:not([data-theme="dark"]) tr:hover td{background:rgba(17,24,39,.04)}
   </button>
 </header>
 <main class="wrap">
-  <p class="intro">الكسراوي بيمشي من سيدي سالم لكفر الشيخ، والشمس في السما بتحدد الناحية اللي فيها ضل. اختاري المشوار والساعة، والصفحة تقولك تقعدي فين على الكنبة.</p>
+  <p class="intro">المشوار بيمشي في النهار، والشمس في السما بتحدد الناحية اللي فيها ضل. اختاري المشوار والساعة، والصفحة تقولك تقعدي فين على الكنبة.</p>
   <h2>مشوارك</h2>
   <div class="form">
-    <div class="field"><label for="q">دوّري على مدينة</label><input id="q" type="search" placeholder="اكتبي أول حروف المدينة" autocomplete="off"></div>
     <div class="row">
-      <div class="field"><label for="f">من</label><select id="f" aria-label="من"><option value="0">سيدي سالم</option><option value="1">كفر الشيخ</option><option value="2">دسوق</option><option value="3">فوه</option><option value="4">رشيد</option><option value="5">دمنهور</option><option value="6">المحلة الكبرى</option><option value="7">طنطا</option><option value="8">الإسكندرية</option><option value="9">مرسى مطروح</option><option value="10">بنها</option><option value="11">شبين الكوم</option><option value="12">الزقازيق</option><option value="13">العاشر من رمضان</option><option value="14">المنصورة</option><option value="15">دمياط</option><option value="16">القاهرة</option><option value="17">الجيزة</option><option value="18">الفيوم</option><option value="19">بني سويف</option><option value="20">المنيا</option><option value="21">أسيوط</option><option value="22">سوهاج</option><option value="23">قنا</option><option value="24">الأقصر</option><option value="25">أسوان</option><option value="26">الغردقة</option><option value="27">سفاجا</option><option value="28">مرسى علم</option><option value="29">شرم الشيخ</option><option value="30">بورسعيد</option><option value="31">الإسماعيلية</option><option value="32">السويس</option><option value="33">العريش</option><option value="34">مطوبس</option><option value="35">بيلا</option><option value="36">قلين</option><option value="37">الحامول</option><option value="38">بلطيم</option><option value="39">الرياض</option></select></div>
-      <div class="field"><label for="t">إلى</label><select id="t" aria-label="إلى"><option value="0">سيدي سالم</option><option value="1">كفر الشيخ</option><option value="2">دسوق</option><option value="3">فوه</option><option value="4">رشيد</option><option value="5">دمنهور</option><option value="6">المحلة الكبرى</option><option value="7">طنطا</option><option value="8">الإسكندرية</option><option value="9">مرسى مطروح</option><option value="10">بنها</option><option value="11">شبين الكوم</option><option value="12">الزقازيق</option><option value="13">العاشر من رمضان</option><option value="14">المنصورة</option><option value="15">دمياط</option><option value="16">القاهرة</option><option value="17">الجيزة</option><option value="18">الفيوم</option><option value="19">بني سويف</option><option value="20">المنيا</option><option value="21">أسيوط</option><option value="22">سوهاج</option><option value="23">قنا</option><option value="24">الأقصر</option><option value="25">أسوان</option><option value="26">الغردقة</option><option value="27">سفاجا</option><option value="28">مرسى علم</option><option value="29">شرم الشيخ</option><option value="30">بورسعيد</option><option value="31">الإسماعيلية</option><option value="32">السويس</option><option value="33">العريش</option><option value="34">مطوبس</option><option value="35">بيلا</option><option value="36">قلين</option><option value="37">الحامول</option><option value="38">بلطيم</option><option value="39">الرياض</option></select></div>
+      <div class="field combo"><label for="f">من</label><input id="f" type="text" placeholder="اكتبي اسم المكان" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sf" aria-label="من"><ul class="sugg" id="sf" role="listbox" hidden></ul></div>
+      <div class="field combo"><label for="t">إلى</label><input id="t" type="text" placeholder="اكتبي اسم المكان" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="st" aria-label="إلى"><ul class="sugg" id="st" role="listbox" hidden></ul></div>
     </div>
     <div class="row">
       <div class="field"><label for="d">التاريخ</label><input id="d" type="date" dir="ltr"></div>
@@ -558,12 +561,47 @@ window.addEventListener('resize', function(){ if(window.__busResize) window.__bu
 
 var qs=new URLSearchParams(location.search);
 var nowE=egyptNow();
-var selF=document.getElementById('f'),selT=document.getElementById('t'),inD=document.getElementById('d'),inH=document.getElementById('h'),out=document.getElementById('out');
-selF.length=0;selT.length=0;
-CITIES.forEach(function(c,i){selF.appendChild(new Option(c[0],i));selT.appendChild(new Option(c[0],i));});
+var inF=document.getElementById('f'),inT=document.getElementById('t'),inD=document.getElementById('d'),inH=document.getElementById('h'),out=document.getElementById('out');
+var FI=-1, TI=-1;   /* the picked ends; nothing is preselected */
 function idxOf(name,fallback){for(var i=0;i<CITIES.length;i++){if(CITIES[i][0]===name)return i;}return fallback;}
-selF.value=idxOf(qs.get('from')||'سيدي سالم',0);
-selT.value=idxOf(qs.get('to')||'كفر الشيخ',1);
+FI=qs.get('from')!=null?idxOf(qs.get('from'),-1):-1;
+TI=qs.get('to')!=null?idxOf(qs.get('to'),-1):-1;
+inF.value=FI>=0?CITIES[FI][0]:''; inT.value=TI>=0?CITIES[TI][0]:'';
+
+/* من and إلى are typeable: what she types filters the places, and the matches
+   drop down under the box she is typing in. Touch, keyboard and mouse all work. */
+function combo(input,list,isFrom){
+  var items=[],active=-1;
+  function close(){list.hidden=true;list.innerHTML='';items=[];active=-1;input.setAttribute('aria-expanded','false');}
+  function paint(){
+    list.innerHTML=items.map(function(i,k){return '<li role="option" data-i="'+i+'"'+(k===active?' class="on"':'')+'>'+CITIES[i][0]+'</li>';}).join('');
+    list.hidden=!items.length;input.setAttribute('aria-expanded',items.length?'true':'false');
+  }
+  function pick(i){
+    if(isFrom){FI=i;}else{TI=i;}
+    input.value=CITIES[i][0];close();render();
+  }
+  function search(){
+    var q=normAr(input.value.trim());items=[];
+    if(q.length){for(var i=0;i<CITIES.length&&items.length<8;i++){if(normAr(CITIES[i][0]).indexOf(q)>=0)items.push(i);}}
+    active=items.length?0:-1;paint();
+  }
+  input.addEventListener('input',function(){if(isFrom){FI=-1;}else{TI=-1;}search();});
+  input.addEventListener('focus',function(){if(input.value.trim())search();});
+  input.addEventListener('keydown',function(e){
+    if(list.hidden)return;
+    if(e.key==='ArrowDown'){active=Math.min(items.length-1,active+1);paint();e.preventDefault();}
+    else if(e.key==='ArrowUp'){active=Math.max(0,active-1);paint();e.preventDefault();}
+    else if(e.key==='Enter'){if(active>=0){pick(items[active]);e.preventDefault();}}
+    else if(e.key==='Escape'){close();}
+  });
+  list.addEventListener('pointerdown',function(e){
+    var li=e.target.closest?e.target.closest('li'):null;if(!li)return;e.preventDefault();pick(+li.getAttribute('data-i'));
+  });
+  input.addEventListener('blur',function(){setTimeout(close,160);});
+}
+combo(inF,document.getElementById('sf'),true);
+combo(inT,document.getElementById('st'),false);
 inD.value=qs.get('date')||(nowE.y+'-'+pad2(nowE.m)+'-'+pad2(nowE.d));
 inH.value=qs.get('time')||(pad2(nowE.hh)+':'+pad2(nowE.mm));
 var anim=!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -689,11 +727,12 @@ function routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim){
 
 function render(){
   stopScene();
-  var from=CITIES[+selF.value],to=CITIES[+selT.value];
+  var from=FI>=0?CITIES[FI]:null,to=TI>=0?CITIES[TI]:null;
   var dp=(inD.value||'').split('-').map(Number),tp=(inH.value||'').split(':').map(Number);
   var y=dp[0],m=dp[1],d=dp[2],hh=tp[0],mi=tp[1];
-  var valid=from[0]!==to[0]&&!!y&&!!m&&!!d&&!isNaN(hh)&&!isNaN(mi);
-  if(!valid){out.innerHTML='<h2>النتيجة</h2><p>اختاري مدينتين مختلفتين الأول.</p>';return;}
+  var valid=!!from&&!!to&&from[0]!==to[0]&&!!y&&!!m&&!!d&&!isNaN(hh)&&!isNaN(mi);
+  if(!from||!to){out.innerHTML='<h2>النتيجة</h2><p>اختاري مكان المشوار الأول، من وإلى.</p>';return;}
+  if(!valid){out.innerHTML='<h2>النتيجة</h2><p>اختاري مكانين مختلفين الأول.</p>';return;}
   var dt=toUTC(y,m,d,hh,mi);
   var sun=sunPos(dt,from[1],from[2]);
   var brg=bearing(from,to);
@@ -709,7 +748,7 @@ function render(){
     why='الشمس تحت الأفق الساعة <bdi>'+hm(mins)+'</bdi>'+when+'. المشوار حوالي <bdi>'+Math.round(dist)+'</bdi> كم في خط مستقيم.';
   }else{
     var dg=function(n){return '<bdi>'+n+'°</bdi>';};
-    why='الشمس دلوقتي في '+compassName(sun.az)+' ('+dg(Math.round(sun.az))+')، والطريق من '+from[0]+' ناحية '+to[0]+' رايح '+compassName(brg)+' ('+dg(Math.round(brg))+'). ';
+    why='الشمس دلوقتي في '+compassName(sun.az)+' ('+dg(Math.round(sun.az))+')، والطريق رايح '+compassName(brg)+' ('+dg(Math.round(brg))+'). ';
     if(verdict==='sunRight')why+='يعني الشمس على إيدك اليمين بفارق '+dg(Math.round(Math.abs(r)))+'، والضل على الناحية التانية.';
     if(verdict==='sunLeft')why+='يعني الشمس على إيدك الشمال بفارق '+dg(Math.round(Math.abs(r)))+'، والضل على الناحية التانية.';
     if(verdict==='front')why+='الشمس جاية من قدامك بفارق '+dg(Math.round(Math.abs(r)))+' بس.';
@@ -741,69 +780,18 @@ function render(){
   routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim);
   revealInit();
 }
-[selF,selT,inD,inH].forEach(function(el){el.addEventListener('change',render);});
-var qIn=document.getElementById('q');
+[inD,inH].forEach(function(el){el.addEventListener('change',render);});
 function normAr(s){return (s||'').replace(/[\u064B-\u0652]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').trim();}
-function filterCities(){
-  var q=normAr(qIn.value);
-  [selF,selT].forEach(function(sel){
-    for(var i=0;i<sel.options.length;i++){
-      var o=sel.options[i];
-      o.hidden=!!q && normAr(o.text).indexOf(q)<0;
-    }
-  });
-}
-if(qIn){ qIn.addEventListener('input',filterCities); }
+
 document.getElementById('now').addEventListener('click',function(){var n=egyptNow();inD.value=n.y+'-'+pad2(n.m)+'-'+pad2(n.d);inH.value=pad2(n.hh)+':'+pad2(n.mm);render();});
-document.getElementById('swap').addEventListener('click',function(){var a=selF.value;selF.value=selT.value;selT.value=a;render();});
+document.getElementById('swap').addEventListener('click',function(){var a=FI;FI=TI;TI=a;inF.value=FI>=0?CITIES[FI][0]:'';inT.value=TI>=0?CITIES[TI][0]:'';render();});
 render();
-var FEEDBACK_TO='febroniamarco83@gmail.com';
-(function(){
- function __fbInit(){
-  var f=document.getElementById('fbf'); if(!f) return;
-  f.addEventListener('submit',function(ev){
-    ev.preventDefault();
-    var m=document.getElementById('fbm').value.trim(), n=document.getElementById('fbn').value.trim();
-    var out=document.getElementById('fbout'), btn=document.getElementById('fbb');
-    if(!m){ out.className='fbout bad'; out.textContent='اكتبي الشكوى الأول.'; return; }
-    btn.disabled=true; out.className='fbout'; out.textContent='بنبعت…';
-    var payload={access_key:'115779c0-c380-481f-99ad-e9281a3973da',subject:'شكوى من صفحة الميكروباص',from_name:'صفحة الميكروباص',message:m};
-    if(n) payload.contact=n;
-    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
-      .then(function(r){ return r.json().then(function(j){ return !!(r.ok && j && j.success); }); })
-      .then(function(ok){
-        if(!ok) throw 0;
-        out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset();
-      })
-      .catch(function(){
-        out.className='fbout bad';
-        out.textContent='مقدرناش نبعت الشكوى دلوقتي. جرّبي تاني بعد شوية، أو ابعتيها على '+FEEDBACK_TO+'.';
-      })
-      .then(function(){ btn.disabled=false; });
-  });
- }
- if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',__fbInit);}else{__fbInit();}
-})();
+
 (function(){var b=document.getElementById('theme');if(!b)return;function cur(){return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';}function sync(){b.setAttribute('aria-pressed',cur()==='dark'?'true':'false');}b.addEventListener('click',function(){var t=cur()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('theme',t);}catch(e){}sync();});sync();})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}});}
 window.addEventListener('error',function(){try{var o=document.getElementById('out');if(o&&!/<h2>/.test(o.innerHTML)){o.innerHTML='<h2>النتيجة</h2><p>الصفحة مقدرتش تشتغل على المتصفح ده. جرّبي تحدّثي الصفحة أو تفتحيها على متصفح تاني.</p>';}}catch(e){}});
 </script>
 
-  <section class="fb" id="fb">
-  <h2>عندك شكوى أو ملاحظة؟</h2>
-  <p class="fbsub">اكتبيها هنا وبتوصل لصاحبة الصفحة.</p>
-  <form id="fbf" name="complaints" method="POST" action="https://api.web3forms.com/submit">
-    <input type="hidden" name="access_key" value="115779c0-c380-481f-99ad-e9281a3973da">
-    <input type="hidden" name="subject" value="شكوى من صفحة الميكروباص">
-    <input type="hidden" name="from_name" value="صفحة الميكروباص">
-    <p hidden><label>متكتبيش هنا: <input name="botcheck" type="checkbox" aria-label="متكتبيش هنا"></label></p>
-    <textarea id="fbm" name="message" rows="3" aria-label="الشكوى أو الملاحظة" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
-    <input id="fbn" name="contact" type="text" aria-label="اسمك أو رقم موبايلك (اختياري)" placeholder="اسمك أو رقم موبايلك (اختياري)">
-    <button type="submit" id="fbb">ابعت</button>
-  </form>
-  <p class="fbnote">الشكاوى بتوصل على إيميل الصفحة. أول مرة، دوّري عليها في الـ Spam وعلّميها «مش سبام» عشان تيجي في الإنبوكس بعد كده.</p>
-  <p id="fbout" class="fbout" role="status"></p>
-</section>
   <section class="about">
     <h2>إزاي بنحسب؟</h2>
     <p>بنحسب مكان الشمس في السما للساعة واليوم اللي تختاريهم (زاوية الارتفاع واتجاه الشمس)، وبنقارنها باتجاه الطريق بين المدينتين. الناحية اللي الشمس فيها هي اللي مش هيكون فيها ضل، فبنقولك تقعدي في الناحية التانية.</p>
