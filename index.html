@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="الشمس والميكروباص">
 <title>تروح فين الشمس من على قفا الفلاح؟</title>
 <style>
   :root{
@@ -92,6 +99,8 @@
 .ptag{position:absolute;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#12222e;font-weight:700;font-size:11px;padding:3px 7px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:normal;max-width:78%;width:max-content;pointer-events:none;text-align:center;line-height:1.25}
 .ptagarrow{display:none}
 .plead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.sunglyph{position:absolute;left:0;top:0;pointer-events:none;display:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+.sunglyph.on{display:block}
 #pline{stroke:#12222e;stroke-width:1.6;fill:none;opacity:.85}
 #pdot{fill:#12222e;opacity:.9}
 .perr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#7a848e;padding:20px;text-align:center}
@@ -105,6 +114,7 @@
   <p class="intro">الميكروباص بيمشي في اتجاه، والشمس واقفة في اتجاه تاني. اختاري المشوار والساعة، والصفحة تقولك تقعدي في أي ناحية.</p>
   <h2>مشوارك</h2>
   <div class="form">
+    <div class="field"><label for="q">دوّري على مدينة</label><input id="q" type="search" placeholder="اكتبي أول حروف المدينة" autocomplete="off"></div>
     <div class="row">
       <div class="field"><label for="f">من</label><select id="f" aria-label="من"><option value="0">سيدي سالم</option><option value="1">كفر الشيخ</option><option value="2">دسوق</option><option value="3">فوه</option><option value="4">رشيد</option><option value="5">دمنهور</option><option value="6">المحلة الكبرى</option><option value="7">طنطا</option><option value="8">الإسكندرية</option><option value="9">مرسى مطروح</option><option value="10">بنها</option><option value="11">شبين الكوم</option><option value="12">الزقازيق</option><option value="13">العاشر من رمضان</option><option value="14">المنصورة</option><option value="15">دمياط</option><option value="16">القاهرة</option><option value="17">الجيزة</option><option value="18">الفيوم</option><option value="19">بني سويف</option><option value="20">المنيا</option><option value="21">أسيوط</option><option value="22">سوهاج</option><option value="23">قنا</option><option value="24">الأقصر</option><option value="25">أسوان</option><option value="26">الغردقة</option><option value="27">سفاجا</option><option value="28">مرسى علم</option><option value="29">شرم الشيخ</option><option value="30">بورسعيد</option><option value="31">الإسماعيلية</option><option value="32">السويس</option><option value="33">العريش</option><option value="34">مطوبس</option><option value="35">بيلا</option><option value="36">قلين</option><option value="37">الحامول</option><option value="38">بلطيم</option><option value="39">الرياض</option></select></div>
       <div class="field"><label for="t">إلى</label><select id="t" aria-label="إلى"><option value="0">سيدي سالم</option><option value="1">كفر الشيخ</option><option value="2">دسوق</option><option value="3">فوه</option><option value="4">رشيد</option><option value="5">دمنهور</option><option value="6">المحلة الكبرى</option><option value="7">طنطا</option><option value="8">الإسكندرية</option><option value="9">مرسى مطروح</option><option value="10">بنها</option><option value="11">شبين الكوم</option><option value="12">الزقازيق</option><option value="13">العاشر من رمضان</option><option value="14">المنصورة</option><option value="15">دمياط</option><option value="16">القاهرة</option><option value="17">الجيزة</option><option value="18">الفيوم</option><option value="19">بني سويف</option><option value="20">المنيا</option><option value="21">أسيوط</option><option value="22">سوهاج</option><option value="23">قنا</option><option value="24">الأقصر</option><option value="25">أسوان</option><option value="26">الغردقة</option><option value="27">سفاجا</option><option value="28">مرسى علم</option><option value="29">شرم الشيخ</option><option value="30">بورسعيد</option><option value="31">الإسماعيلية</option><option value="32">السويس</option><option value="33">العريش</option><option value="34">مطوبس</option><option value="35">بيلا</option><option value="36">قلين</option><option value="37">الحامول</option><option value="38">بلطيم</option><option value="39">الرياض</option></select></div>
@@ -169,6 +179,7 @@ function sitSide(v){switch(v){case 'sunRight':return 'left';case 'sunLeft':retur
 function headline(v){var d=window.__DI;if(d&&d.ans)return d.ans;switch(v){case 'sunRight':return 'اقعدي على الشمال';case 'sunLeft':return 'اقعدي على اليمين';case 'front':return 'اقعدي ورا';case 'back':return 'اقعدي قدام';case 'high':return 'الشمس فوق دماغك';default:return 'الشمس غايبة';}}
 function pillText(v){var d=window.__DI;return (d&&d.pill)?d.pill:headline(v);}
 function subline(v,toName,lowSun){var low=lowSun?' والشمس واطية، فالفرق بين الناحيتين واضح.':'.';switch(v){case 'sunRight':return 'الشمس جاية من ناحية اليمين، فالقعدة الحلوة على الشمال — الكرسي اللي على إيدك الشمال وانتِ رايحة '+toName+low;case 'sunLeft':return 'الشمس جاية من ناحية الشمال، فالقعدة الحلوة على اليمين — الكرسي اللي على إيدك اليمين وانتِ رايحة '+toName+low;case 'front':return 'الشمس جاية من قدام الميكروباص، فالناحيتين بيجيلهم شمس. اقعدي في آخر كرسي ورا عشان الشمس تبقى في ضهرك.';case 'back':return 'الشمس جاية من ورا، فخدي أي كرسي قدام والشمس هتبقى في ضهرك.';case 'high':return 'الشمس عالية قوي في السما، فالناحيتين هيتعبوا. لو تقدري استني شوية، أو اقعدي بعيد عن الإزاز.';default:return 'الشمس تحت الأفق، مفيش شمس تتحمي منها. اقعدي في أي حتة.';}}
+function sunStrength(a){if(a<=0)return 'غايبة';if(a<12)return 'ضعيفة';if(a<35)return 'متوسطة';if(a<60)return 'قوية';return 'فوق الدماغ';}
 function hm(minutes){var h=Math.floor(minutes/60),m=Math.round(minutes%60);if(m===60){m=0;h=(h+1)%24;}return h+':'+(m<10?'0':'')+m;}
 function pad2(n){return (n<10?'0':'')+n;}
 var HOR=148, ROADY=218, BUSX=178, SUNTOP=30, VBH=260;
@@ -253,6 +264,14 @@ function sceneHTML(verdict){
     + '<canvas id="bus3d"></canvas>'
     + '<div id="ptag" class="ptag hidden"><span class="ptagtxt"></span></div>'
     + '<svg class="plead" id="plead"><line id="pline" x1="0" y1="0" x2="0" y2="0"></line><circle id="pdot" r="3.2" cx="0" cy="0"></circle></svg>'
+    + '<svg class="sunglyph" id="sunglyph" width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">'
+    + '<circle cx="13" cy="13" r="5" fill="#e8a33d"></circle>'
+    + '<g stroke="#e8a33d" stroke-width="1.9" stroke-linecap="round">'
+    + '<line x1="13" y1="1.6" x2="13" y2="5"></line><line x1="13" y1="21" x2="13" y2="24.4"></line>'
+    + '<line x1="1.6" y1="13" x2="5" y2="13"></line><line x1="21" y1="13" x2="24.4" y2="13"></line>'
+    + '<line x1="4.6" y1="4.6" x2="7" y2="7"></line><line x1="19" y1="19" x2="21.4" y2="21.4"></line>'
+    + '<line x1="4.6" y1="21.4" x2="7" y2="19"></line><line x1="19" y1="7" x2="21.4" y2="4.6"></line>'
+    + '</g></svg>'
     + '</div>'
     + '</div>'
     + '<p class="phint">اسحبي بصباعك تلفّيه، وافردي صوابعك تكبّريه.</p>'
@@ -314,6 +333,7 @@ function startScene(sun, r, verdict, anim){
       -Math.cos(rR)*Math.cos(altR)
     ).normalize();
     var __night = (sun && sun.alt!=null && sun.alt<=0);
+    var __noSun = !sun || sun.alt==null || sun.alt<=0;
     var key = new THREE.DirectionalLight(0xfff0d6, __night?0.45:2.35);
     key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
     key.castShadow = true;
@@ -390,6 +410,20 @@ function startScene(sun, r, verdict, anim){
         var px = Math.max(hw, Math.min(W-hw, sx));
         tag.style.left = px + 'px';
         tag.style.top = Math.max(4, sy - tag.offsetHeight - 26) + 'px';
+        var gl = document.getElementById('sunglyph');
+        if(gl){
+          if(__noSun){ gl.classList.remove('on'); }
+          else {
+            var gv = new THREE.Vector3(sunDir.x, Math.max(sunDir.y, 0.18), sunDir.z).normalize().multiplyScalar(maxd*0.95).project(camera);
+            if(gv.z < 1){
+              var gx = (gv.x*0.5+0.5)*W, gy = (-gv.y*0.5+0.5)*Hh;
+              if(gx > -20 && gx < W+20 && gy > -20 && gy < Hh+20){
+                gl.classList.add('on');
+                gl.style.transform = 'translate('+(gx-15)+'px,'+(gy-15)+'px)';
+              } else { gl.classList.remove('on'); }
+            } else { gl.classList.remove('on'); }
+          }
+        }
         var ln = document.getElementById('pline'), dot = document.getElementById('pdot');
         if(ln && dot){ var pt = parseFloat(tag.style.top)||0;
           ln.setAttribute('x1', px); ln.setAttribute('y1', pt + tag.offsetHeight);
@@ -526,7 +560,7 @@ function render(){
     if(verdict==='high')why+='والشمس فوق دماغك بارتفاع '+dg(Math.round(sun.alt))+'، يعني مفيش ناحية مضمونة.';
     why+=' المشوار حوالي <bdi>'+Math.round(dist)+'</bdi> كم في خط مستقيم.';
   }
-  var facts=[['اتجاه الشمس',verdict==='gone'?'—':compassName(sun.az)+' · '+Math.round(sun.az)+'°'],['ارتفاع الشمس',verdict==='gone'?'—':Math.round(sun.alt)+'°'],['الشروق',ss?hm(ss.rise):'—'],['الغروب',ss?hm(ss.set):'—']];
+  var facts=[['اتجاه الشمس',verdict==='gone'?'—':compassName(sun.az)+' · '+Math.round(sun.az)+'°'],['ارتفاع الشمس',verdict==='gone'?'—':Math.round(sun.alt)+'° · '+sunStrength(sun.alt)],['الشروق',ss?hm(ss.rise):'—'],['الغروب',ss?hm(ss.set):'—']];
   var rows=[6,8,10,12,14,16,18].map(function(h){
     var sp=sunPos(toUTC(y,m,d,h,0),from[1],from[2]);
     var __keep=window.__DI; var v=decide(sp.alt,relAngle(sp.az,brg)); window.__DI=__keep;
@@ -548,6 +582,18 @@ function render(){
   routeUpgrade(y,m,d,hh,mi,from,to,brg,sun,anim);
 }
 [selF,selT,inD,inH].forEach(function(el){el.addEventListener('change',render);});
+var qIn=document.getElementById('q');
+function normAr(s){return (s||'').replace(/[\u064B-\u0652]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').trim();}
+function filterCities(){
+  var q=normAr(qIn.value);
+  [selF,selT].forEach(function(sel){
+    for(var i=0;i<sel.options.length;i++){
+      var o=sel.options[i];
+      o.hidden=!!q && normAr(o.text).indexOf(q)<0;
+    }
+  });
+}
+if(qIn){ qIn.addEventListener('input',filterCities); }
 document.getElementById('now').addEventListener('click',function(){var n=egyptNow();inD.value=n.y+'-'+pad2(n.m)+'-'+pad2(n.d);inH.value=pad2(n.hh)+':'+pad2(n.mm);render();});
 document.getElementById('swap').addEventListener('click',function(){var a=selF.value;selF.value=selT.value;selT.value=a;render();});
 render();
@@ -560,38 +606,37 @@ var FEEDBACK_TO='febroniamarco83@gmail.com';
     var m=document.getElementById('fbm').value.trim(), n=document.getElementById('fbn').value.trim();
     var out=document.getElementById('fbout'), btn=document.getElementById('fbb');
     if(!m){ out.className='fbout bad'; out.textContent='اكتبي الشكوى الأول.'; return; }
-    if(!/(^|\.)netlify\.app$/.test(location.hostname)){
-      var ml='mailto:'+FEEDBACK_TO+'?subject='+encodeURIComponent('شكوى من صفحة الميكروباص')+'&body='+encodeURIComponent(m+(n?' — '+n:''));
-      out.className='fbout ok';
-      out.innerHTML='بنفتحلك تطبيق الإيميل. لو مفتحش، ابعتيها على <a id="fblink2" href="'+ml+'">'+FEEDBACK_TO+'</a>';
-      try{ window.location.href=ml; }catch(e){}
-      btn.disabled=false; return;
-    }
     btn.disabled=true; out.className='fbout'; out.textContent='بنبعت…';
-    var body=new URLSearchParams();
-    body.append('form-name','complaints'); body.append('message',m); body.append('contact',n);
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()})
-      .then(function(r){ if(!r.ok) throw 0; out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset(); })
+    var payload={access_key:'115779c0-c380-481f-99ad-e9281a3973da',subject:'شكوى من صفحة الميكروباص',from_name:'صفحة الميكروباص',message:m};
+    if(n) payload.contact=n;
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){ return r.json().then(function(j){ return !!(r.ok && j && j.success); }); })
+      .then(function(ok){
+        if(!ok) throw 0;
+        out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset();
+      })
       .catch(function(){
         out.className='fbout bad';
-        out.innerHTML='مقدرناش نبعت دلوقتي. <a id="fblink" href="#">ابعتيها من الإيميل</a>';
-        var a=document.getElementById('fblink');
-        if(a) a.href='mailto:'+FEEDBACK_TO+'?subject='+encodeURIComponent('شكوى من صفحة الميكروباص')+'&body='+encodeURIComponent(m+(n?' — '+n:''));
+        var ml='mailto:'+FEEDBACK_TO+'?subject='+encodeURIComponent('شكوى من صفحة الميكروباص')+'&body='+encodeURIComponent(m+(n?' — '+n:''));
+        out.innerHTML='مقدرناش نبعت دلوقتي. جرّبي تاني، أو ابعتيها على <a href="'+ml+'">'+FEEDBACK_TO+'</a>';
       })
       .then(function(){ btn.disabled=false; });
   });
  }
  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',__fbInit);}else{__fbInit();}
 })();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}});}
 window.addEventListener('error',function(){try{var o=document.getElementById('out');if(o&&!/<h2>/.test(o.innerHTML)){o.innerHTML='<h2>النتيجة</h2><p>الصفحة مقدرتش تشتغل على المتصفح ده. جرّبي تحدّثي الصفحة أو تفتحيها على متصفح تاني.</p>';}}catch(e){}});
 </script>
 
   <section class="fb" id="fb">
   <h2>عندك شكوى أو ملاحظة؟</h2>
   <p class="fbsub">اكتبيها هنا وبتوصل لصاحبة الصفحة.</p>
-  <form id="fbf" name="complaints" method="POST" action="mailto:febroniamarco83@gmail.com" enctype="text/plain" data-netlify="true" netlify-honeypot="bot-field">
-    <input type="hidden" name="form-name" value="complaints">
-    <p hidden><label>متكتبيش هنا: <input name="bot-field"></label></p>
+  <form id="fbf" name="complaints" method="POST" action="https://api.web3forms.com/submit">
+    <input type="hidden" name="access_key" value="115779c0-c380-481f-99ad-e9281a3973da">
+    <input type="hidden" name="subject" value="شكوى من صفحة الميكروباص">
+    <input type="hidden" name="from_name" value="صفحة الميكروباص">
+    <p hidden><label>متكتبيش هنا: <input name="botcheck" type="checkbox"></label></p>
     <textarea id="fbm" name="message" rows="3" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
     <input id="fbn" name="contact" type="text" placeholder="اسمك أو رقم موبايلك (اختياري)">
     <button type="submit" id="fbb">ابعت</button>
@@ -599,5 +644,15 @@ window.addEventListener('error',function(){try{var o=document.getElementById('ou
   <p class="fbmail">أو ابعتيها من الإيميل على <a href="mailto:febroniamarco83@gmail.com">febroniamarco83@gmail.com</a></p>
   <p id="fbout" class="fbout" role="status"></p>
 </section>
+  <section class="about">
+    <h2>إزاي بنحسب؟</h2>
+    <p>بنحسب مكان الشمس في السما للساعة واليوم اللي تختاريهم (زاوية الارتفاع واتجاه الشمس)، وبنقارنها باتجاه الطريق بين المدينتين. الناحية اللي الشمس فيها هي اللي مش هيكون فيها ضل، فبنقولك تقعدي في الناحية التانية.</p>
+    <h2>المصادر</h2>
+    <p>حساب الشمس: معادلات NOAA Solar Calculator. الشروق والغروب: sunrise-sunset.org. المسافات والطريق: OpenStreetMap و OSRM (بيانات الطريق © مساهمي OpenStreetMap، متاحة تحت ODbL).</p>
+    <h2>الدقة والحدود</h2>
+    <p>الحساب تقريبي. بيستخدم اتجاه الخط المستقيم بين المدينتين، والطريق الحقيقي بيلف، والميكروباص ممكن يغيّر اتجاهه. والشمس بتتحسب لموقع المدينة مش لموقعك بالظبط. لو الشمس واطية قوي، الفرق بين الناحيتين بيبقى بسيط، فالأحسن تتأكدي بعينك كمان.</p>
+    <h2>الخصوصية</h2>
+    <p>مفيش أي حاجة بتتسجل ولا بتتبعت. كل الحساب بيحصل في متصفحك، ومفيش كوكيز ولا تتبع.</p>
+  </section>
   <p class="credits">3D model: Toyota Hiace Super GL 2018 by Abdelrahman Elbaqsawi, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and the rest from Wikimedia Commons: Rutger van der Maar, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; Ethan Llamas, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></body>
 </html>
