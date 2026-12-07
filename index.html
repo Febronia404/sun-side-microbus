@@ -585,7 +585,7 @@ function combo(input,list,isFrom){
   function search(all){
     var q=bare(input.value.trim());items=[];
     if(all||!q.length){for(var i=0;i<CITIES.length;i++)items.push(i);}
-    else{for(var i=0;i<CITIES.length&&items.length<10;i++){if(bare(CITIES[i][0]).indexOf(q)>=0)items.push(i);}}
+    else{for(var i=0;i<CITIES.length;i++){if(bare(CITIES[i][0]).indexOf(q)>=0)items.push(i);}}
     active=items.length?0:-1;paint();
   }
   input.addEventListener('input',function(){if(isFrom){FI=-1;}else{TI=-1;}search(false);});
@@ -793,12 +793,53 @@ function normAr(s){return (s||'').replace(/[\u064B-\u0652]/g,'').replace(/[\u062
 document.getElementById('now').addEventListener('click',function(){var n=egyptNow();inD.value=n.y+'-'+pad2(n.m)+'-'+pad2(n.d);inH.value=pad2(n.hh)+':'+pad2(n.mm);render();});
 document.getElementById('swap').addEventListener('click',function(){var a=FI;FI=TI;TI=a;inF.value=FI>=0?CITIES[FI][0]:'';inT.value=TI>=0?CITIES[TI][0]:'';render();});
 render();
+var FEEDBACK_TO='febroniamarco83@gmail.com';
+(function(){
+ function __fbInit(){
+  var f=document.getElementById('fbf'); if(!f) return;
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var m=document.getElementById('fbm').value.trim(), n=document.getElementById('fbn').value.trim();
+    var out=document.getElementById('fbout'), btn=document.getElementById('fbb');
+    if(!m){ out.className='fbout bad'; out.textContent='اكتبي الشكوى الأول.'; return; }
+    btn.disabled=true; out.className='fbout'; out.textContent='بنبعت…';
+    var payload={access_key:'115779c0-c380-481f-99ad-e9281a3973da',subject:'شكوى من صفحة الميكروباص',from_name:'صفحة الميكروباص',message:m};
+    if(n) payload.contact=n;
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){ return r.json().then(function(j){ return !!(r.ok && j && j.success); }); })
+      .then(function(ok){
+        if(!ok) throw 0;
+        out.className='fbout ok'; out.textContent='وصلت، شكرًا ليكي.'; f.reset();
+      })
+      .catch(function(){
+        out.className='fbout bad';
+        out.textContent='مقدرناش نبعت الشكوى دلوقتي. جرّبي تاني بعد شوية، أو ابعتيها على '+FEEDBACK_TO+'.';
+      })
+      .then(function(){ btn.disabled=false; });
+  });
+ }
+ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',__fbInit);}else{__fbInit();}
+})();
 
 (function(){var b=document.getElementById('theme');if(!b)return;function cur(){return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';}function sync(){b.setAttribute('aria-pressed',cur()==='dark'?'true':'false');}b.addEventListener('click',function(){var t=cur()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('theme',t);}catch(e){}sync();});sync();})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}});}
 window.addEventListener('error',function(){try{var o=document.getElementById('out');if(o&&!/<h2>/.test(o.innerHTML)){o.innerHTML='<h2>النتيجة</h2><p>الصفحة مقدرتش تشتغل على المتصفح ده. جرّبي تحدّثي الصفحة أو تفتحيها على متصفح تاني.</p>';}}catch(e){}});
 </script>
 
+  <section class="fb" id="fb">
+  <h2>عندك شكوى أو ملاحظة؟</h2>
+  <p class="fbsub">اكتبيها هنا وبتوصل لصاحبة الصفحة.</p>
+  <form id="fbf" name="complaints" method="POST" action="https://api.web3forms.com/submit">
+    <input type="hidden" name="access_key" value="115779c0-c380-481f-99ad-e9281a3973da">
+    <input type="hidden" name="subject" value="شكوى من صفحة الميكروباص">
+    <input type="hidden" name="from_name" value="صفحة الميكروباص">
+    <p hidden><label>متكتبيش هنا: <input name="botcheck" type="checkbox" aria-label="متكتبيش هنا"></label></p>
+    <textarea id="fbm" name="message" rows="3" aria-label="الشكوى أو الملاحظة" placeholder="اكتبي شكوتك أو ملاحظتك"></textarea>
+    <input id="fbn" name="contact" type="text" aria-label="اسمك أو رقم موبايلك (اختياري)" placeholder="اسمك أو رقم موبايلك (اختياري)">
+    <button type="submit" id="fbb">ابعت</button>
+  </form>
+  <p id="fbout" class="fbout" role="status"></p>
+</section>
   <section class="about">
     <h2>إزاي بنحسب؟</h2>
     <p>بنحسب مكان الشمس في السما للساعة واليوم اللي تختاريهم (زاوية الارتفاع واتجاه الشمس)، وبنقارنها باتجاه الطريق بين المدينتين. الناحية اللي الشمس فيها هي اللي مش هيكون فيها ضل، فبنقولك تقعدي في الناحية التانية.</p>
