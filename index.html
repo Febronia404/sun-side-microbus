@@ -367,6 +367,8 @@ function startScene(sun, r, verdict, anim){
     var camera = new THREE.PerspectiveCamera(30, W/Hh, 0.01, 100);
 
     var bus = H.model.clone(true);
+    /* the clone carries no shadow flags from the loader: without this the bus casts nothing */
+    bus.traverse(function(o){ if(o.isMesh || o.isSkinnedMesh){ o.castShadow = true; o.receiveShadow = false; } });
     var box = new THREE.Box3().setFromObject(bus);
     var size = box.getSize(new THREE.Vector3());
     var ctr = box.getCenter(new THREE.Vector3());
@@ -376,10 +378,21 @@ function startScene(sun, r, verdict, anim){
     holder.add(bus);
     scene.add(holder);
 
-    // ground + shadow catcher
+    // ground + shadow catcher: the shadow fades out with distance from the bus, so a
+    // low sun's long shadow dissolves instead of ending in a hard line at the map edge
+    var groundMat = new THREE.ShadowMaterial({opacity:0.34});
+    groundMat.onBeforeCompile = function(sh){
+      sh.uniforms.uCtr = {value:new THREE.Vector3(0,0,0)};
+      sh.uniforms.uFade = {value:new THREE.Vector2(maxd*0.45, maxd*1.15)};
+      sh.vertexShader = 'varying vec3 vGP;\n' + sh.vertexShader.replace('void main() {',
+        'void main() {\n  vGP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
+      sh.fragmentShader = 'varying vec3 vGP;\nuniform vec3 uCtr;\nuniform vec2 uFade;\n' + sh.fragmentShader.replace(
+        'opacity * ( 1.0 - getShadowMask() )',
+        'opacity * ( 1.0 - getShadowMask() ) * ( 1.0 - smoothstep( uFade.x, uFade.y, distance( vGP.xz, uCtr.xz ) ) )');
+    };
     var ground = new THREE.Mesh(
       new THREE.PlaneGeometry(maxd*8, maxd*8),
-      new THREE.ShadowMaterial({opacity:0.36})
+      groundMat
     );
     ground.rotation.x = -Math.PI/2;
     ground.position.y = -size.y*0.5;
@@ -404,16 +417,28 @@ function startScene(sun, r, verdict, anim){
     function warmth(a){var t=Math.max(0,Math.min(1,(a+1)/26));return new THREE.Color(0xffa85a).lerp(new THREE.Color(0xfff3e2),t);}
     var key = new THREE.DirectionalLight(warmth(altDeg), __night?0.45:2.35);
     key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
-    key.castShadow = true;
-    key.shadow.mapSize.width = 2048;
-    key.shadow.mapSize.height = 2048;
-    var sc = maxd*1.4;
-    key.shadow.camera.left = -sc; key.shadow.camera.right = sc;
-    key.shadow.camera.top = sc; key.shadow.camera.bottom = -sc;
-    key.shadow.camera.near = 0.01; key.shadow.camera.far = maxd*10;
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.02;
     scene.add(key);
+    /* The sun itself stays where it is: it is what lights the bus. A 3° sun would throw the
+       bus's shadow about eight bus-lengths, far off the stage, so the shadow comes from a
+       second light that keeps the sun's direction but never drops below 38° - short enough
+       to land on the stage and read as grounding. That is a scaled shadow, not a physical one. */
+    var shLight = new THREE.DirectionalLight(0xffffff, 0);
+    shLight.castShadow = true;
+    shLight.shadow.mapSize.width = 2048;
+    shLight.shadow.mapSize.height = 2048;
+    var sc = maxd*1.7;
+    shLight.shadow.camera.left = -sc; shLight.shadow.camera.right = sc;
+    shLight.shadow.camera.top = sc; shLight.shadow.camera.bottom = -sc;
+    shLight.shadow.camera.near = 0.01; shLight.shadow.camera.far = maxd*12;
+    shLight.shadow.camera.updateProjectionMatrix();
+    shLight.shadow.bias = -0.0004;
+    shLight.shadow.normalBias = 0.02;
+    function aimShadow(aDeg, rDeg){
+      var a2 = Math.max(aDeg, 38)*Math.PI/180, r2 = rDeg*Math.PI/180;
+      shLight.position.set(Math.cos(r2)*Math.cos(a2), Math.sin(a2), Math.sin(r2)*Math.cos(a2)).normalize().multiplyScalar(maxd*4);
+    }
+    aimShadow(altDeg, rDeg);
+    scene.add(shLight);
     scene.add(new THREE.HemisphereLight(0x8fa6bd, 0x5a636b, __night?0.35:0.5));
     scene.add(new THREE.AmbientLight(0xffffff, 0.07));
 
@@ -492,6 +517,7 @@ function startScene(sun, r, verdict, anim){
         sunDir.set(Math.cos(rR2)*Math.cos(aR2), Math.sin(aR2), Math.sin(rR2)*Math.cos(aR2)).normalize();
         key.position.copy(sunDir.clone().multiplyScalar(maxd*4));
         key.color.copy(warmth(cs.alt));
+        aimShadow(cs.alt, cs.r);
       }
       renderer.toneMappingExposure = 1.0 + (anim ? 0.03*Math.sin(performance.now()/2600) : 0);
       var pl=document.getElementById('pload'); if(pl) pl.remove();
