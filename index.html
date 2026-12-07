@@ -119,15 +119,6 @@
   <div class="note"><b>خدي بالك</b><p>الحساب على اتجاه الخط المستقيم بين المدينتين. لو الطريق بيلف أو الميكروباص غيّر اتجاهه، الشمس هتتنقل ناحية تانية، فاتأكدي بعينك أول ما تركي.</p></div>
   <p class="closing">كل المواعيد بتوقيت مصر. الصفحة بتحسب في تليفونك، ومفيش حاجة بتتبعت منها.</p>
 </div>
-<script src="p_t0.js"></script>
-<script src="p_l0.js"></script>
-<script src="p_m0.js"></script>
-<script src="p_m1.js"></script>
-<script src="p_m2.js"></script>
-<script src="p_m3.js"></script>
-<script src="p_m4.js"></script>
-<script src="p_m5.js"></script>
-<script src="p_m6.js"></script>
 <script>
 var CITIES=[["سيدي سالم",31.2719,30.7858],["كفر الشيخ",31.1091,30.9426],["دسوق",31.1341,30.6460],["فوه",31.2035,30.5502],["رشيد",31.3940,30.4148],["دمنهور",31.0425,30.4728],["المحلة الكبرى",30.9697,31.1681],["طنطا",30.7865,31.0004],["الإسكندرية",31.2001,29.9187],["مرسى مطروح",31.3543,27.2373],["بنها",30.4660,31.1848],["شبين الكوم",30.5503,31.0106],["الزقازيق",30.5765,31.5041],["العاشر من رمضان",30.3032,31.7403],["المنصورة",31.0409,31.3785],["دمياط",31.4175,31.8144],["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],["الفيوم",29.3084,30.8428],["بني سويف",29.0661,31.0994],["المنيا",28.0871,30.7618],["أسيوط",27.1783,31.1859],["سوهاج",26.5591,31.6957],["قنا",26.1551,32.7160],["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],["سفاجا",26.7542,33.9415],["مرسى علم",25.0676,34.8790],["شرم الشيخ",27.9654,34.3618],["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["السويس",29.9668,32.5498],["العريش",31.1321,33.8033],["مطوبس",31.2933,30.5233],["بيلا",31.1728,31.221],["قلين",31.0482,30.8543],["الحامول",31.3305,31.1749],["بلطيم",31.5544,31.0903],["الرياض",31.2348,30.9425]];
 var RAD=Math.PI/180, DEG=180/Math.PI;
@@ -182,7 +173,11 @@ function skyPalette(alt){if(alt<-0.833)return {a:'#1b2440',b:'#3b4a6b',c:'#9d605
 function sceneCaption(verdict,sun){var h=Math.round(Math.abs(sun.alt))+'°';var __d=window.__DI;var __low=(__d&&__d.low)?' والشمس واطية ورا ضهرك، فممكن تيجي على الكراسي من ورا.':'';var dir=(sitSide(verdict)==='right')?'الشمال':'اليمين';switch(verdict){case 'sunRight':return 'الميكروباص ماشي ناحية '+dir+' في الصورة، والشمس على إيدك اليمين بارتفاع '+h+'.';case 'sunLeft':return 'الميكروباص ماشي ناحية '+dir+' في الصورة، والشمس على إيدك الشمال بارتفاع '+h+'.';case 'front':return 'الميكروباص ماشي ناحية اليمين في الصورة، والشمس جاية من قدامه بارتفاع '+h+'.';case 'back':return 'الميكروباص ماشي ناحية اليمين في الصورة، والشمس وراه بارتفاع '+h+'.';case 'high':return 'الشمس فوق دماغك بارتفاع '+h+'، يعني مفيش ناحية أهدى من التانية.';default:return 'الشمس تحت الأفق، والميكروباص ماشي بنور الفوانيس.';}+__low;}
 
 /* ===== real Hiace model (CC BY 4.0) + real interior photo ===== */
-var P_T = window.P_T || [], P_L = window.P_L || [], P_M = window.P_M || [];
+var CHUNKS=['p_t0.js','p_l0.js','p_m0.js','p_m1.js','p_m2.js','p_m3.js','p_m4.js','p_m5.js','p_m6.js'];
+function loadChunk(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){res();};s.onerror=function(){rej(new Error('chunk '+src));};document.head.appendChild(s);});}
+var __chunksP=null;
+function ensureChunks(){if(!__chunksP){__chunksP=Promise.all(CHUNKS.map(loadChunk));}return __chunksP;}
+function warmChunks(){try{ensureChunks();}catch(e){}}
 var H = {three:false, loader:false, model:null, busy:false, waiters:[], raf:0, ctx:null, err:''};
 
 function b64buf(str){
@@ -197,7 +192,7 @@ function gunzipParts(parts){
 }
 function bootThree(cb){
   if(H.three) return cb();
-  gunzipParts(P_T).then(function(buf){
+  ensureChunks().then(function(){return gunzipParts(window.P_T||[]);}).then(function(buf){
     var code = new TextDecoder().decode(new Uint8Array(buf));
     (new Function(code))();
     H.three = true;
@@ -207,7 +202,7 @@ function bootThree(cb){
 }
 function bootLoader(cb){
   if(H.loader) return cb();
-  gunzipParts(P_L).then(function(buf){
+  ensureChunks().then(function(){return gunzipParts(window.P_L||[]);}).then(function(buf){
     var code = new TextDecoder().decode(new Uint8Array(buf));
     (new Function(code))();
     H.loader = !!THREE.GLTFLoader;
@@ -221,7 +216,7 @@ function bootModel(cb){
   H.busy = true;
   bootThree(function(){
     bootLoader(function(){
-      gunzipParts(P_M).then(function(buf){
+      ensureChunks().then(function(){return gunzipParts(window.P_M||[]);}).then(function(buf){
         new THREE.GLTFLoader().parse(buf, '', function(gltf){
           H.model = gltf.scene;
           H.busy = false;
@@ -232,6 +227,7 @@ function bootModel(cb){
     });
   });
 }
+if(document.readyState==='complete'){setTimeout(warmChunks,400);}else{window.addEventListener('load',function(){setTimeout(warmChunks,400);});}
 function paintErr(){
   var f = document.getElementById('pframe');
   if(f && H.err && !H.model){
