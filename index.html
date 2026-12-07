@@ -71,6 +71,20 @@ h2{font-size:17px;margin:28px 0 8px}
 .sugg{position:absolute;inset-inline:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;background:var(--panel,var(--bg));border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.38);max-height:242px;overflow:auto;z-index:30}
 .sugg li{padding:11px 12px;border-radius:9px;cursor:pointer;font-size:15px;line-height:1.5}
 .sugg li.on{background:var(--fg);color:var(--bg)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheetx{display:none}
+@media (max-width:640px){
+  .row-ends{grid-template-columns:1fr}
+  .sugg li{padding:14px 12px;font-size:16px;-webkit-tap-highlight-color:transparent}
+  .sugg .none{padding:18px 12px;color:var(--grey);font-size:15px;cursor:default}
+  .combo.open{position:fixed;inset-inline:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:90;background:var(--bg);
+    display:flex;flex-direction:column;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));overflow:hidden}
+  .combo.open .sugg{position:static;inset:auto;flex:1 1 auto;min-height:0;max-height:none;margin:4px 0 0;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:none;border-radius:12px;padding:4px}
+  .combo.open .sheetx{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1.5px solid var(--line);
+    background:transparent;color:var(--fg);font-size:15px;line-height:1;border-radius:10px;cursor:pointer}
+  body.sheetopen{overflow:hidden}
+}
 input,select,textarea{font:inherit;font-size:15px;font-weight:400;color:var(--fg);background:var(--field);min-height:44px;
   border:1.5px solid var(--line);border-radius:0;padding:10px 12px;width:100%;appearance:none}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--fg);outline-offset:1px}
@@ -179,9 +193,9 @@ html:not([data-theme="dark"]) tr:hover td{background:rgba(17,24,39,.04)}
   <p class="intro">المشوار بيمشي في النهار، والشمس في السما بتحدد الناحية اللي فيها ضل. اختاري المشوار والساعة، والصفحة تقولك تقعدي فين على الكنبة.</p>
   <h2>مشوارك</h2>
   <div class="form">
-    <div class="row">
-      <div class="field combo"><label for="f">من</label><input id="f" type="text" placeholder="اكتبي اسم المكان" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sf" aria-label="من"><ul class="sugg" id="sf" role="listbox" hidden></ul></div>
-      <div class="field combo"><label for="t">إلى</label><input id="t" type="text" placeholder="اكتبي اسم المكان" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="st" aria-label="إلى"><ul class="sugg" id="st" role="listbox" hidden></ul></div>
+    <div class="row row-ends">
+      <div class="field combo"><div class="chead"><label for="f">من</label><button type="button" class="sheetx" aria-label="إغلاق" tabindex="-1">✕</button></div><input id="f" type="text" placeholder="اكتبي اسم المكان" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sf" aria-label="من"><ul class="sugg" id="sf" role="listbox" hidden></ul></div>
+      <div class="field combo"><div class="chead"><label for="t">إلى</label><button type="button" class="sheetx" aria-label="إغلاق" tabindex="-1">✕</button></div><input id="t" type="text" placeholder="اكتبي اسم المكان" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="st" aria-label="إلى"><ul class="sugg" id="st" role="listbox" hidden></ul></div>
     </div>
     <div class="row">
       <div class="field"><label for="d">التاريخ</label><input id="d" type="date" dir="ltr"></div>
@@ -571,8 +585,17 @@ inF.value=FI>=0?CITIES[FI][0]:''; inT.value=TI>=0?CITIES[TI][0]:'';
 /* من and إلى are typeable: what she types filters the places, and the matches
    drop down under the box she is typing in. Touch, keyboard and mouse all work. */
 function combo(input,list,isFrom){
-  var items=[],active=-1;
-  function close(){list.hidden=true;list.innerHTML='';items=[];active=-1;input.setAttribute('aria-expanded','false');}
+  var items=[],active=-1,field=input.closest('.field'),xbtn=field.querySelector('.sheetx');
+  function narrow(){return !!(window.matchMedia&&window.matchMedia('(max-width:640px)').matches);}
+  function fit(){
+    if(!field.classList.contains('open'))return;
+    var vv=window.visualViewport;
+    var h=vv?Math.round(vv.height):window.innerHeight, t=vv?Math.round(vv.offsetTop):0;
+    field.style.setProperty('--vvh',h+'px'); field.style.setProperty('--vvt',t+'px');
+  }
+  function openSheet(){ if(!narrow())return; field.classList.add('open'); document.body.classList.add('sheetopen'); fit(); }
+  function shutSheet(){ field.classList.remove('open'); document.body.classList.remove('sheetopen'); }
+  function close(){list.hidden=true;list.innerHTML='';items=[];active=-1;input.setAttribute('aria-expanded','false');shutSheet();}
   function paint(){
     list.innerHTML=items.map(function(i,k){return '<li role="option" data-i="'+i+'"'+(k===active?' class="on"':'')+'>'+CITIES[i][0]+'</li>';}).join('');
     list.hidden=!items.length;input.setAttribute('aria-expanded',items.length?'true':'false');
@@ -580,13 +603,22 @@ function combo(input,list,isFrom){
   function pick(i){
     if(isFrom){FI=i;}else{TI=i;}
     input.value=CITIES[i][0];close();render();
+    try{input.scrollIntoView({block:'center',behavior:'auto'});}catch(e){}
   }
   function bare(t){t=normAr(t);return t.indexOf('ال')===0?t.slice(2):t;}   /* القاهره = قاهره, الاسكندريه = اسكندريه */
+  function hit(name,q){
+    var n=bare(name);
+    if(n.indexOf(q)>=0)return true;
+    return n.split(' ').join('').indexOf(q.split(' ').join(''))>=0;
+  }
   function search(all){
     var q=bare(input.value.trim());items=[];
     if(all||!q.length){for(var i=0;i<CITIES.length;i++)items.push(i);}
-    else{for(var i=0;i<CITIES.length;i++){if(bare(CITIES[i][0]).indexOf(q)>=0)items.push(i);}}
-    active=items.length?0:-1;paint();
+    else{for(var i=0;i<CITIES.length;i++){if(hit(CITIES[i][0],q))items.push(i);}}
+    active=items.length?0:-1;
+    if(items.length){paint();}
+    else{list.innerHTML='<li class="none">مفيش مكان بالاسم ده</li>';list.hidden=false;input.setAttribute('aria-expanded','false');}
+    openSheet();
   }
   input.addEventListener('input',function(){if(isFrom){FI=-1;}else{TI=-1;}search(false);});
   function reopen(){
@@ -602,10 +634,17 @@ function combo(input,list,isFrom){
     else if(e.key==='Enter'){if(active>=0){pick(items[active]);e.preventDefault();}}
     else if(e.key==='Escape'){close();}
   });
-  list.addEventListener('pointerdown',function(e){
-    var li=e.target.closest?e.target.closest('li'):null;if(!li)return;e.preventDefault();pick(+li.getAttribute('data-i'));
+  list.addEventListener('click',function(e){
+    var li=e.target.closest?e.target.closest('li[data-i]'):null;
+    if(!li)return;
+    pick(+li.getAttribute('data-i'));
   });
-  input.addEventListener('blur',function(){setTimeout(close,160);});
+  /* on a phone the sheet stays open until a place is picked or the sheet is closed:
+     the keyboard blurring must not take the list away while she is scrolling it */
+  input.addEventListener('blur',function(){setTimeout(function(){if(narrow())return;close();},160);});
+  if(xbtn){xbtn.addEventListener('click',function(){close();try{input.blur();}catch(e){}});}
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);window.visualViewport.addEventListener('scroll',fit);}
+  window.addEventListener('resize',fit);
 }
 combo(inF,document.getElementById('sf'),true);
 combo(inT,document.getElementById('st'),false);
