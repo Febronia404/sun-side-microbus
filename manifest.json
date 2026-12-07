@@ -1,0 +1,33 @@
+{
+  "name": "تروح فين الشمس من على قفا الفلاح؟",
+  "short_name": "الشمس والميكروباص",
+  "description": "اختاري المشوار والساعة، والصفحة تقولك تقعدي في أي ناحية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1219",
+  "theme_color": "#0E1219",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
