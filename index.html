@@ -551,12 +551,18 @@ document.getElementById('swap').addEventListener('click',function(){var a=selF.v
 render();
 var FEEDBACK_TO='febroniamarco83@gmail.com';
 (function(){
+ function __fbInit(){
   var f=document.getElementById('fbf'); if(!f) return;
   f.addEventListener('submit',function(ev){
     ev.preventDefault();
     var m=document.getElementById('fbm').value.trim(), n=document.getElementById('fbn').value.trim();
     var out=document.getElementById('fbout'), btn=document.getElementById('fbb');
     if(!m){ out.className='fbout bad'; out.textContent='اكتبي الشكوى الأول.'; return; }
+    if(!/(^|\.)netlify\.app$/.test(location.hostname)){
+      out.className='fbout ok';
+      out.innerHTML='الشكوى بتروح على الإيميل. <a id="fblink2" href="mailto:'+FEEDBACK_TO+'?subject='+encodeURIComponent('شكوى من صفحة الميكروباص')+'&body='+encodeURIComponent(m+(n?' — '+n:''))+'">افتحي الإيميل وابعتيها</a>';
+      btn.disabled=false; return;
+    }
     btn.disabled=true; out.className='fbout'; out.textContent='بنبعت…';
     var body=new URLSearchParams();
     body.append('form-name','complaints'); body.append('message',m); body.append('contact',n);
@@ -570,6 +576,8 @@ var FEEDBACK_TO='febroniamarco83@gmail.com';
       })
       .then(function(){ btn.disabled=false; });
   });
+ }
+ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',__fbInit);}else{__fbInit();}
 })();
 window.addEventListener('error',function(){try{var o=document.getElementById('out');if(o&&!/<h2>/.test(o.innerHTML)){o.innerHTML='<h2>النتيجة</h2><p>الصفحة مقدرتش تشتغل على المتصفح ده. جرّبي تحدّثي الصفحة أو تفتحيها على متصفح تاني.</p>';}}catch(e){}});
 </script>
