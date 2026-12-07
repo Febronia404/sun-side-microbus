@@ -581,10 +581,11 @@ function combo(input,list,isFrom){
     if(isFrom){FI=i;}else{TI=i;}
     input.value=CITIES[i][0];close();render();
   }
+  function bare(t){t=normAr(t);return t.indexOf('ال')===0?t.slice(2):t;}   /* القاهره = قاهره, الاسكندريه = اسكندريه */
   function search(all){
-    var q=normAr(input.value.trim());items=[];
+    var q=bare(input.value.trim());items=[];
     if(all||!q.length){for(var i=0;i<CITIES.length;i++)items.push(i);}
-    else{for(var i=0;i<CITIES.length&&items.length<8;i++){if(normAr(CITIES[i][0]).indexOf(q)>=0)items.push(i);}}
+    else{for(var i=0;i<CITIES.length&&items.length<10;i++){if(bare(CITIES[i][0]).indexOf(q)>=0)items.push(i);}}
     active=items.length?0:-1;paint();
   }
   input.addEventListener('input',function(){if(isFrom){FI=-1;}else{TI=-1;}search(false);});
